@@ -1,53 +1,78 @@
 @import "tailwindcss";
 
 /* ============================================================
-   FLITCH Design Tokens — Ported from winsznx/routedock (Tier A)
-   with FLITCH Emerald (#059669) brand accent.
+   DUBO Design System — Directly ported from winsznx/skyback
+   & winsznx/routedock (Tier A authorized), with DUBO emerald.
    ============================================================ */
 
 :root {
-  --bg-base:    #FFFFFF;
-  --bg-surface: #F8FAFC;
-  --bg-subtle:  #F1F5F9;
-  --bg-overlay: #FFFFFF;
-
-  --border-default: #E2E8F0;
-  --border-strong:  #CBD5E1;
-
-  --text-primary:   #0F172A;
+  --canvas: #ffffff;
+  --bg-base: #ffffff;
+  --surface: #ffffff;
+  --bg-surface: #f8fafc;
+  --surface-muted: #f4f5f7;
+  --bg-subtle: #f1f5f9;
+  --surface-strong: #ebedf1;
+  --border: #e7e9ee;
+  --border-default: #e2e8f0;
+  --border-strong: #d4d8e0;
+  --ink: #0b0b0c;
+  --text-primary: #0f172a;
+  --ink-secondary: #5b6270;
   --text-secondary: #475569;
-  --text-muted:     #64748B;
-
-  --accent:            #059669;
-  --accent-hover:      #047857;
-  --accent-subtle:     #ECFDF5;
-  --accent-foreground: #FFFFFF;
-
+  --ink-muted: #8a909c;
+  --text-muted: #64748b;
+  --brand: #101114;
+  --accent: #059669;
+  --accent-hover: #047857;
+  --accent-soft: #e6f7f0;
+  --accent-subtle: #ecfdf5;
+  --accent-foreground: #ffffff;
+  --success: #059669;
   --status-success: #059669;
-  --status-pending: #D97706;
-  --status-error:   #DC2626;
-  --status-neutral: #64748B;
-
-  --mono: #047857;
+  --success-soft: #e6f7f0;
+  --warning: #c98a14;
+  --status-pending: #d97706;
+  --warning-soft: #fcf3e1;
+  --danger: #d93b3b;
+  --status-error: #dc2626;
+  --danger-soft: #fdecec;
+  --heat: #059669;
+  --heat-soft: #e6f7f0;
+  --sky-1: #e6f7f0;
+  --sky-2: #f7fbff;
+  --radius-control: 10px;
+  --radius-panel: 16px;
+  --radius-card: 24px;
+  --shadow-card: 0 1px 2px rgba(11, 11, 12, 0.04), 0 6px 18px rgba(11, 11, 12, 0.05);
+  --shadow-floating: 0 12px 40px rgba(11, 11, 12, 0.1);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-state: 140ms;
+  color-scheme: light;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-html,
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--canvas); color: var(--ink); }
 body {
-  margin: 0;
-  padding: 0;
-  background-color: var(--bg-base);
-  color: var(--text-primary);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 23px;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
+.frame { width: 100%; max-width: 1200px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+@media (max-width: 600px) { .frame { padding-left: 16px; padding-right: 16px; } }
+
+.t-lead { font-size: 17px; line-height: 26px; }
+.t-small { font-size: 14px; line-height: 20px; }
+.t-label { font-size: 12px; line-height: 16px; letter-spacing: 0.01em; font-weight: 500; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.muted { color: var(--ink-muted); }
+.secondary { color: var(--ink-secondary); }
+.link { color: var(--accent); text-underline-offset: 3px; }
+.link:hover { text-decoration: underline; }
 
 .number-xl {
   font-weight: 700;
@@ -56,13 +81,7 @@ body {
   line-height: 1.2;
   letter-spacing: -0.02em;
 }
-
-@media (min-width: 768px) {
-  .number-xl {
-    font-size: 1.875rem;
-  }
-}
-
+@media (min-width: 768px) { .number-xl { font-size: 1.875rem; } }
 .number-lg {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -71,10 +90,120 @@ body {
   letter-spacing: -0.015em;
 }
 
+/* ---------- skyback buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 20px; border-radius: 999px; font-weight: 500; font-size: 15px;
+  transition: background var(--t-state) var(--ease), color var(--t-state) var(--ease), opacity var(--t-state) var(--ease);
+  white-space: nowrap;
+}
+.btn-primary { background: var(--brand); color: #fff; }
+.btn-primary:hover { background: #000; }
+.btn-secondary { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.btn-secondary:hover { background: var(--surface-muted); }
+.btn-ghost { color: var(--ink-secondary); padding: 0 12px; }
+.btn-ghost:hover { color: var(--ink); background: var(--surface-muted); }
+.btn-block { width: 100%; }
+.btn-lg { min-height: 52px; font-size: 16px; font-weight: 600; }
+.btn-on-dark { background: #fff; color: #0d0e11; align-self: flex-start; }
+.btn-on-dark:hover { background: #e9ebef; }
+
+/* ---------- skyback landing sections ---------- */
+.landing .screen { min-height: 92svh; display: flex; flex-direction: column; justify-content: center; gap: 24px; padding-top: 64px; padding-bottom: 64px; }
+.pill { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; font-size: 13px; color: var(--ink-secondary); background: var(--surface); }
+.pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.pill-dark { background: transparent; border-color: rgba(255,255,255,.18); color: rgba(255,255,255,.8); }
+.covered-bg { background: var(--success); }
+.claim { font-weight: 600; font-size: clamp(38px, 5.4vw, 72px); line-height: 1.01; letter-spacing: -0.042em; max-width: 16ch; text-wrap: balance; }
+.claim.center, .center { text-align: center; margin-left: auto; margin-right: auto; }
+.landing .t-lead { max-width: 56ch; }
+.landing .t-lead.center { max-width: 52ch; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.cta-row.center { justify-content: center; }
+
+/* 1. Split Hero + Paper Receipt */
+.landing .s-hero { display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 56px; }
+.s-hero-copy { display: flex; flex-direction: column; gap: 22px; }
+.sky {
+  position: relative; border-radius: 28px; padding: 32px; min-height: 520px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 24px;
+  background: linear-gradient(170deg, var(--sky-1) 0%, var(--sky-2) 65%, #eef2ff 100%);
+  border: 1px solid var(--border); overflow: hidden;
+}
+.sky-reading { display: flex; flex-direction: column; gap: 4px; }
+.giant { font-size: clamp(72px, 8vw, 128px); line-height: 0.9; font-weight: 600; letter-spacing: -0.05em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.paper {
+  position: relative; background: #fffdf8; border: 1px solid var(--border); border-radius: 6px;
+  padding: 20px 20px 18px; box-shadow: var(--shadow-floating);
+  display: flex; flex-direction: column; gap: 10px; max-width: 410px; align-self: flex-end; width: 100%;
+  -webkit-mask: radial-gradient(circle 5px at 8px 0, #0000 98%, #000) top/16px 51% repeat-x, radial-gradient(circle 5px at 8px 100%, #0000 98%, #000) bottom/16px 51% repeat-x;
+}
+.paper-head { display: flex; justify-content: space-between; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-muted); padding-bottom: 8px; border-bottom: 1px dashed var(--border-strong); }
+.paper-row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.paper .btn { margin-top: 6px; }
+.netline { font-size: 12px; color: var(--ink-muted); text-align: center; }
+
+/* 3. Centered 4-Rail Solana Tx */
+.s-rails { align-items: center; text-align: center; }
+.s-rails .pill { align-self: center; }
+.rails-wide { width: 100%; max-width: 880px; text-align: left; padding: 32px; border-radius: 24px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow-card); }
+.proof-rails { display: grid; gap: 20px; }
+.rail { display: flex; flex-direction: column; gap: 8px; }
+.rail-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
+.rail-bar { height: 6px; border-radius: 999px; background: var(--surface-muted); overflow: hidden; }
+.rail-draw { height: 100%; background: var(--success); border-radius: 999px; width: 100%; }
+
+/* 4. Inverted Dark Refusal Section */
+.s-dark { background: #0d0e11; color: #f4f5f7; }
+.s-dark .t-lead { color: rgba(255,255,255,.72); }
+.s-dark-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; min-height: calc(92svh - 128px); }
+.s-dark-inner > div:first-child { display: flex; flex-direction: column; gap: 22px; }
+.dark-card { background: #16181d; border: 1px solid rgba(255,255,255,.08); border-radius: 24px; padding: 32px; display: flex; flex-direction: column; gap: 18px; }
+.dark-card .rail-top { color: rgba(255,255,255,.85); }
+.dark-card .rail-bar { background: rgba(255,255,255,.08); }
+.dark-card .rail-draw { background: rgba(255,255,255,.22); width: 42%; }
+.nothing { font-size: 28px; font-weight: 600; letter-spacing: -0.03em; color: #fff; }
+
+/* 6. Stepper + Console Screenshot */
+.landing .s-steps { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 56px; align-items: center; }
+.s-steps > div:first-child { display: flex; flex-direction: column; gap: 20px; }
+.steps { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+.steps li { display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border); font-size: 15px; line-height: 22px; color: var(--ink-secondary); }
+.steps li .mono { color: var(--ink-muted); padding-top: 1px; }
+.steps li strong { color: var(--ink); font-weight: 600; }
+.steps li.on { color: var(--ink); }
+.steps li.on .mono { color: var(--accent); }
+.shot { border-radius: 20px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow-floating); background: var(--surface-muted); }
+.shot img { width: 100%; height: auto; display: block; }
+
+/* 7. Closing Card + Built On */
+.s-close { justify-content: space-between; }
+.close-card { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; border-radius: 28px; background: var(--surface-muted); padding: 56px 32px; }
+.close-card .pill { align-self: center; }
+.counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; width: 100%; max-width: 760px; margin: 8px 0; }
+.counts > div { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+.count { font-size: 40px; line-height: 1; letter-spacing: -0.04em; font-weight: 600; }
+.builton { margin-top: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.builton-cell { display: flex; flex-direction: column; gap: 10px; padding: 24px 24px 24px 0; color: var(--ink); }
+.builton-cell + .builton-cell { border-left: 1px solid var(--border); padding-left: 24px; }
+.builton-logo { height: 24px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; letter-spacing: -0.02em; }
+.builton-cell p { font-size: 14px; line-height: 20px; color: var(--ink-secondary); max-width: 300px; }
+
+@media (max-width: 900px) {
+  .landing .s-hero, .landing .s-steps, .s-dark-inner { grid-template-columns: 1fr; gap: 32px; }
+  .sky { min-height: 0; padding: 22px; }
+  .paper { align-self: stretch; max-width: none; }
+  .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rails-wide, .dark-card { padding: 22px; }
+  .landing .screen { padding-top: 48px; padding-bottom: 48px; min-height: auto; }
+  .s-dark-inner { min-height: auto; }
+  .builton { grid-template-columns: 1fr; }
+  .builton-cell { padding: 20px 0; }
+  .builton-cell + .builton-cell { border-left: 0; border-top: 1px solid var(--border); padding-left: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

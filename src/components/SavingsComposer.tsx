@@ -2,15 +2,19 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  Activity,
   AlertTriangle,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Coins,
   ExternalLink,
   RefreshCw,
   ShieldCheck,
   Sparkles,
+  Wallet,
 } from "lucide-react";
+import { MetricCard } from "@/components/MetricCard";
 import {
   APP_NAME,
   AssetClass,
@@ -279,16 +283,21 @@ export default function SavingsComposer() {
   const assetList: AssetClass[] = ["NVDA", "TSLA", "GOLD"];
   const disagreementAssets = assetList.filter((a) => plan.assets[a].disagreement.disagreement);
   const cappedAssets = assetList.filter((a) => plan.assets[a].verdict === "CAP");
+  const totalRwaAllocatedUsd =
+    plan.assets.NVDA.allocatedUsd + plan.assets.TSLA.allocatedUsd + plan.assets.GOLD.allocatedUsd;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      {/* Top Status Bar */}
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      {/* Console Header Bar (RouteDock DashboardHeader rhythm) */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900">
+          <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[var(--text-primary)]">
+            {APP_NAME} Savings Console
+          </h1>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--status-pending)]/40 bg-[var(--status-pending)]/10 px-3 py-0.5 text-xs font-medium text-[var(--status-pending)]">
             Devnet rehearsal · Test tokens (MOCKED)
           </span>
-          <span className="text-xs text-slate-500 tabular-nums">
+          <span className="text-xs text-[var(--text-muted)] tabular-nums">
             Quoted at {snapshot.serverDate ?? snapshot.finishedUtc}
           </span>
         </div>
@@ -296,7 +305,7 @@ export default function SavingsComposer() {
           type="button"
           onClick={() => void fetchSnapshot(true)}
           disabled={refreshing}
-          className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white hover:bg-slate-50 px-3.5 py-1.5 text-xs font-medium text-slate-700 transition-colors disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-base)] hover:bg-[var(--bg-subtle)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors disabled:opacity-50"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} aria-hidden="true" />
           <span>{refreshing ? "Refreshing..." : "Refresh Live Quotes"}</span>
@@ -308,6 +317,35 @@ export default function SavingsComposer() {
           {snapBanner}
         </div>
       )}
+
+      {/* 4-Card MetricCard Strip (ported from RouteDock DashboardMetrics) */}
+      <section aria-label="Split summary metrics" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <MetricCard
+          label="Monthly Deposit"
+          value={`$${depositUsd.toLocaleString("en-US")}`}
+          sublabel="Snapped to 8 pre-quoted tiers"
+          icon={<Wallet className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />}
+        />
+        <MetricCard
+          label="Protected RWA Split"
+          value={`$${totalRwaAllocatedUsd.toLocaleString("en-US")}`}
+          sublabel={`${plan.assets.NVDA.pickedSymbol ?? "SKIP"} · ${plan.assets.TSLA.pickedSymbol ?? "SKIP"} · ${plan.assets.GOLD.pickedSymbol ?? "SKIP"}`}
+          icon={<Activity className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />}
+          live
+        />
+        <MetricCard
+          label="USDC Safety Buffer"
+          value={`$${plan.usdcBufferUsd.toLocaleString("en-US")}`}
+          sublabel={cappedAssets.length > 0 ? `Capped (${cappedAssets.join(", ")}) overflow` : `Within ${maxExitCostPct.toFixed(2)}% exit cap`}
+          icon={<Coins className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />}
+        />
+        <MetricCard
+          label="Receipt Anchor"
+          value="Devnet · 1 Tx"
+          sublabel="SHA-256 Memo · MOCKED tokens"
+          icon={<ShieldCheck className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />}
+        />
+      </section>
 
       {/* Above-the-fold Composer + Primary Action Card */}
       <section aria-label="Savings Split Composer" className="grid grid-cols-1 lg:grid-cols-3 gap-6">

@@ -104,6 +104,8 @@ export interface DisagreementInfo {
 export interface AssetDecision {
   asset: AssetClass;
   targetSliceUsd: number;
+  requestedSliceUsd: number;
+  quotedBucketUsd: number;
   evaluatedBucketUsd: number;
   allocatedUsd: number;
   freedToUsdcUsd: number;
@@ -142,12 +144,16 @@ function parseUsdNum(val: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/**
+ * Never interpolates synthetic quotes between buckets.
+ * Uses the conservative next-higher pre-quoted bucket (or max bucket if above $100k).
+ */
 export function snapToBucket(usd: number): number {
   if (usd <= 0) return 0;
-  for (let i = SLICE_BUCKETS_USD.length - 1; i >= 0; i--) {
-    if (usd >= SLICE_BUCKETS_USD[i]) return SLICE_BUCKETS_USD[i];
+  for (const b of SLICE_BUCKETS_USD) {
+    if (b >= usd) return b;
   }
-  return SLICE_BUCKETS_USD[0];
+  return SLICE_BUCKETS_USD[SLICE_BUCKETS_USD.length - 1];
 }
 
 export function computeWeekendSignal(candles: number[][] | undefined): WeekendSignal | null {
@@ -545,6 +551,8 @@ export function evaluateSavingsPlan(input: EvaluatePlanInput): SavingsPlanResult
       assetsResult[asset] = {
         asset,
         targetSliceUsd: 0,
+        requestedSliceUsd: 0,
+        quotedBucketUsd: 0,
         evaluatedBucketUsd: 0,
         allocatedUsd: 0,
         freedToUsdcUsd: 0,
@@ -676,6 +684,8 @@ export function evaluateSavingsPlan(input: EvaluatePlanInput): SavingsPlanResult
     assetsResult[asset] = {
       asset,
       targetSliceUsd,
+      requestedSliceUsd: targetSliceUsd,
+      quotedBucketUsd: bucketUsd,
       evaluatedBucketUsd: bucketUsd,
       allocatedUsd,
       freedToUsdcUsd,

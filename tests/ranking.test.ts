@@ -204,4 +204,45 @@ describe("Step 2 Deterministic Ranking Engine (Step 1 Fixtures)", () => {
     expect(plan.assets.TSLA.weekendSignal!.totalCandles).toBe(500);
     expect(plan.assets.NVDA.weekendSignal!.weekendToWeekdayRatio).toBeGreaterThan(0);
   });
+
+  it("Uses conservative next-higher bucket for off-bucket slices and re-ranks all wrappers on CAP step-down", () => {
+    // 1) Off-bucket slice ($3,500 -> conservative next-higher $5,000 bucket)
+    const offBucket = evaluateSavingsPlan({
+      depositUsd: 3500,
+      weights: { NVDA: 0, TSLA: 0, GOLD: 1 },
+      maxExitCostPct: 1.0,
+      cgTokensMulti,
+      quotesByMintAndBucket: quotes,
+      ohlcvByPool,
+    });
+    expect(offBucket.assets.GOLD.requestedSliceUsd).toBe(3500);
+    expect(offBucket.assets.GOLD.quotedBucketUsd).toBe(5000);
+    expect(offBucket.assets.GOLD.pickedSymbol).toBe("PAXG");
+
+    // 2) Gold $50k at 1.0% cap flips PAXG (HTTP 400) -> DGLD ($49,541.71, eff 0.948%)
+    const gold50k = evaluateSavingsPlan({
+      depositUsd: 50000,
+      weights: { NVDA: 0, TSLA: 0, GOLD: 1 },
+      maxExitCostPct: 1.0,
+      cgTokensMulti,
+      quotesByMintAndBucket: quotes,
+      ohlcvByPool,
+    });
+    expect(gold50k.assets.GOLD.verdict).toBe("PICK");
+    expect(gold50k.assets.GOLD.pickedSymbol).toBe("DGLD");
+
+    // 3) Gold $50k at 0.50% cap steps down to $20k and re-ranks all wrappers -> picks PAXG (0.417%), NOT DGLD (0.772%)
+    const gold50kTight = evaluateSavingsPlan({
+      depositUsd: 50000,
+      weights: { NVDA: 0, TSLA: 0, GOLD: 1 },
+      maxExitCostPct: 0.5,
+      cgTokensMulti,
+      quotesByMintAndBucket: quotes,
+      ohlcvByPool,
+    });
+    expect(gold50kTight.assets.GOLD.verdict).toBe("CAP");
+    expect(gold50kTight.assets.GOLD.allocatedUsd).toBe(20000);
+    expect(gold50kTight.assets.GOLD.pickedSymbol).toBe("PAXG");
+    expect(gold50kTight.usdcBufferUsd).toBe(30000);
+  });
 });

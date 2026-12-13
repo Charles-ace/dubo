@@ -10,43 +10,52 @@ export interface EvidenceRecord {
   txSignature?: string;
   explorerUrl?: string;
   createdAtUtc: string;
-  storageMode: "repo-fixture" | "ephemeral-tmp";
+  storageMode: "data-evidence" | "repo-fixture" | "ephemeral-tmp";
+  persistenceNote?: string;
 }
 
 const memoryStore = new Map<string, EvidenceRecord>();
 
-function getRepoEvidenceDir(): string {
+function getDataEvidenceDir(): string {
+  return path.join(process.cwd(), "data", "evidence");
+}
+
+function getFixturesEvidenceDir(): string {
   return path.join(process.cwd(), "fixtures", "evidence");
 }
 
 function getTmpEvidenceDir(): string {
-  return path.join(os.tmpdir(), "flitch-evidence");
+  return path.join(os.tmpdir(), "evidence");
 }
 
+export const INTERACTIVE_PERSISTENCE_NOTE =
+  "Scheduled/seeded runs persist permanently in data/evidence/; interactive Vercel live runs are written best-effort to /tmp/evidence and are ephemeral across cold starts.";
+
 export function saveLiveEvidence(record: EvidenceRecord): EvidenceRecord {
-  memoryStore.set(record.id, record);
-  memoryStore.set(record.sha256, record);
+  const withNote: EvidenceRecord = {
+    ...record,
+    persistenceNote: record.persistenceNote ?? INTERACTIVE_PERSISTENCE_NOTE,
+  };
+  memoryStore.set(withNote.id, withNote);
+  memoryStore.set(withNote.sha256, withNote);
   try {
     const dir = getTmpEvidenceDir();
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, `${record.id}.json`), JSON.stringify(record, null, 2), "utf8");
+    fs.writeFileSync(path.join(dir, `${withNote.id}.json`), JSON.stringify(withNote, null, 2), "utf8");
   } catch {
-    // Graceful no-op on read-only serverless filesystems; caller still receives canonicalJson + sha256 directly.
+    // Vercel serverless filesystem outside /tmp is read-only (EROFS); never crash.
   }
-  return record;
+  return withNote;
 }
 
 export function loadEvidence(idOrHash: string): EvidenceRecord | null {
   if (!/^[a-zA-Z0-9_-]{4,128}$/.test(idOrHash)) return null;
 
-  const repoPath = path.join(getRepoEvidenceDir(), `${idOrHash}.json`);
-  if (fs.existsSync(repoPath)) {
-    return JSON.parse(fs.readFileSync(repoPath, "utf8")) as EvidenceRecord;
-  }
-
-  const tmpPath = path.join(getTmpEvidenceDir(), `${idOrHash}.json`);
-  if (fs.existsSync(tmpPath)) {
-    return JSON.parse(fs.readFileSync(tmpPath, "utf8")) as EvidenceRecord;
+  for (const dir of [getDataEvidenceDir(), getFixturesEvidenceDir(), getTmpEvidenceDir()]) {
+    const p = path.join(dir, `${idOrHash}.json`);
+    if (fs.existsSync(p)) {
+      return JSON.parse(fs.readFileSync(p, "utf8")) as EvidenceRecord;
+    }
   }
 
   return memoryStore.get(idOrHash) ?? null;

@@ -1,0 +1,68 @@
+[
+  {
+    "id": "snap-2026-12-13T17:33:09.252Z",
+    "kind": "snapshot-evaluation",
+    "timestampUtc": "2026-12-13T17:33:09.252Z",
+    "clockMode": "LIVE",
+    "summary": "Live snapshot refresh (76/80 Jupiter v2/order quotes OK). $15k 1/3 split picks NVDA=NVDAx, TSLA=TSLA(BP), GOLD=DGLD (DISAGREEMENT=false).",
+    "depositUsd": 15000,
+    "maxExitCostPct": 1,
+    "picks": {
+      "NVDA": "NVDAx",
+      "TSLA": "TSLA(BP)",
+      "GOLD": "DGLD"
+    },
+    "allocations": {
+      "NVDA": 5000,
+      "TSLA": 5000,
+      "GOLD": 5000,
+      "USDC": 0
+    }
+  },
+  {
+    "id": "53cb7b679d4bf1d12c62432e99368755127c7725cee00992c01855b40327883b",
+    "kind": "rehearsal-devnet",
+    "timestampUtc": "2026-12-13T17:15:15.137Z",
+    "clockMode": "MOCKED_ACCELERATED_6H",
+    "summary": "Devnet rehearsal (normal_split_15k_1pct_cap): $15000 split at 1% cap -> USDC buffer $0.",
+    "depositUsd": 15000,
+    "maxExitCostPct": 1,
+    "picks": {
+      "NVDA": "NVDAx",
+      "TSLA": "TSLAx",
+      "GOLD": "PAXG"
+    },
+    "allocations": {
+      "NVDA": 5000,
+      "TSLA": 5000,
+      "GOLD": 5000,
+      "USDC": 0
+    },
+    "txSignature": "5FkPVVt2yLLMcpWPUcVXiCMHbJcTGUDJH1ad1LFJdmk8asTv4ekA1jzVdxwX3Uh651CnbHD6AsCV6EUed41WGn93",
+    "explorerUrl": "https://explorer.solana.com/tx/5FkPVVt2yLLMcpWPUcVXiCMHbJcTGUDJH1ad1LFJdmk8asTv4ekA1jzVdxwX3Uh651CnbHD6AsCV6EUed41WGn93?cluster=devnet",
+    "sha256": "53cb7b679d4bf1d12c62432e99368755127c7725cee00992c01855b40327883b"
+  },
+  {
+    "id": "419b5e551ab6ed1561a6cb00aea7fb1efec8ce264df706c317c1e35bbc8f9128",
+    "kind": "rehearsal-devnet",
+    "timestampUtc": "2026-12-13T17:15:16.214Z",
+    "clockMode": "MOCKED_ACCELERATED_6H",
+    "summary": "Devnet rehearsal (cap_overflow_60k_030pct_cap): $60000 split at 0.3% cap -> USDC buffer $39500.",
+    "depositUsd": 60000,
+    "maxExitCostPct": 0.3,
+    "picks": {
+      "NVDA": null,
+      "TSLA": "TSLAx",
+      "GOLD": "PAXG"
+    },
+    "allocations": {
+      "NVDA": 0,
+      "TSLA": 20000,
+      "GOLD": 500,
+      "USDC": 39500
+    },
+    "txSignature": "4Z7psFkL7wurUvsqtYrgm4rdUXa5tMi348U3VckLVw3nTHBhdoUKCv9vFwMxecWEAmb82vHFeYo3qrvAhzFXZbLS",
+    "explorerUrl": "https://explorer.solana.com/tx/4Z7psFkL7wurUvsqtYrgm4rdUXa5tMi348U3VckLVw3nTHBhdoUKCv9vFwMxecWEAmb82vHFeYo3qrvAhzFXZbLS?cluster=devnet",
+    "sha256": "419b5e551ab6ed1561a6cb00aea7fb1efec8ce264df706c317c1e35bbc8f9128"
+  }
+]

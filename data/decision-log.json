@@ -1,8 +1,9 @@
 [
   {
-    "id": "snap-2026-12-13T17:33:09.252Z",
+    "id": "snap-2026-12-13T20:11:49.000Z",
     "kind": "snapshot-evaluation",
-    "timestampUtc": "2026-12-13T17:33:09.252Z",
+    "timestampUtc": "2026-12-13T20:11:49.000Z",
+    "localClockUtc": "2026-12-13T17:33:09.252Z",
     "clockMode": "LIVE",
     "summary": "Live snapshot refresh (76/80 Jupiter v2/order quotes OK). $15k 1/3 split picks NVDA=NVDAx, TSLA=TSLA(BP), GOLD=DGLD (DISAGREEMENT=false).",
     "depositUsd": 15000,

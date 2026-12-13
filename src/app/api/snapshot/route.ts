@@ -8,20 +8,30 @@ let lastRefreshMs = 0;
 let liveCache: MarketSnapshot | null = null;
 const REFRESH_COOLDOWN_MS = 120_000;
 
+function snapshotDateLabel(snap: MarketSnapshot): string {
+  return snap.serverDate ?? snap.finishedUtc;
+}
+
 export async function GET(req: NextRequest) {
   const wantRefresh = req.nextUrl.searchParams.get("refresh") === "1";
   const snapshotOnly = process.env.SNAPSHOT_ONLY === "true";
+  const missingCgEnv =
+    !process.env.COINGECKO_API_KEY?.trim() ||
+    !process.env.COINGECKO_BASE_URL?.trim() ||
+    !process.env.COINGECKO_KEY_HEADER?.trim();
   const committed = loadLatestSnapshot();
 
-  if (!wantRefresh || snapshotOnly) {
+  if (!wantRefresh || snapshotOnly || missingCgEnv) {
     if (!committed) {
       return NextResponse.json({ error: "No committed snapshot found." }, { status: 503 });
     }
+    const liveUnavailable = snapshotOnly || missingCgEnv;
     return NextResponse.json(
       {
         mode: "snapshot",
-        banner: wantRefresh && snapshotOnly
-          ? `Showing a snapshot from ${committed.serverDate ?? committed.finishedUtc}. Live refresh disabled (SNAPSHOT_ONLY=true).`
+        liveUnavailable,
+        banner: liveUnavailable
+          ? `Showing a snapshot from ${snapshotDateLabel(committed)}. Live data unavailable.`
           : null,
         snapshot: committed,
       },
@@ -34,6 +44,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(
       {
         mode: "live",
+        liveUnavailable: false,
         cached: true,
         banner: null,
         snapshot: liveCache,
@@ -88,8 +99,10 @@ export async function GET(req: NextRequest) {
       }
     }
 
+    const finishedUtc = lastServerDate ? new Date(lastServerDate).toISOString() : new Date().toISOString();
     const fresh: MarketSnapshot = {
-      finishedUtc: new Date().toISOString(),
+      finishedUtc,
+      localClockUtc: new Date().toISOString(),
       serverDate: lastServerDate,
       source: "live",
       resolution: { liveResolvedCount, fixtureFallbackCount },
@@ -101,7 +114,10 @@ export async function GET(req: NextRequest) {
 
     liveCache = fresh;
     lastRefreshMs = Date.now();
-    return NextResponse.json({ mode: "live", cached: false, banner: null, snapshot: fresh }, { status: 200 });
+    return NextResponse.json(
+      { mode: "live", liveUnavailable: false, cached: false, banner: null, snapshot: fresh },
+      { status: 200 }
+    );
   } catch {
     if (!committed) {
       return NextResponse.json({ error: "Live refresh failed and no fallback snapshot exists." }, { status: 503 });
@@ -109,7 +125,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(
       {
         mode: "snapshot",
-        banner: `Showing a snapshot from ${committed.serverDate ?? committed.finishedUtc}. Live data unavailable.`,
+        liveUnavailable: true,
+        banner: `Showing a snapshot from ${snapshotDateLabel(committed)}. Live data unavailable.`,
         snapshot: committed,
       },
       { status: 200 }

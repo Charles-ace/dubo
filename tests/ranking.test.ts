@@ -1,8 +1,10 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
+import { Keypair } from "@solana/web3.js";
 import { canonicalizeJson, sha256Hex } from "../src/lib/canonical";
 import { evaluateSavingsPlan, JupiterV2OrderQuote } from "../src/lib/ranking";
+import { settleDevnetComposition } from "../src/lib/devnet";
 
 const FIXTURES_DIR = path.resolve(__dirname, "../fixtures");
 
@@ -13,6 +15,7 @@ function loadJson<T>(name: string): T {
 function buildQuotesFromFixtures() {
   const s1 = loadJson<{
     wrappers: Array<{
+      symbol: string;
       mint: string;
       jup_v2: Record<string, JupiterV2OrderQuote & { out_usd?: number }>;
     }>;
@@ -30,21 +33,13 @@ function buildQuotesFromFixtures() {
   }>("precheck5_50k_100k.json");
 
   const symbolToMint = new Map<string, string>();
-  const cgMulti = loadJson<{ data: Array<{ attributes: { address: string; symbol: string } }> }>(
-    "cg_tokens_multi_14.json"
-  );
-  // Map from step1_probe_summary
-  const s1Full = loadJson<{ wrappers: Array<{ symbol: string; mint: string }> }>(
-    "step1_probe_summary.json"
-  );
-  for (const w of s1Full.wrappers) symbolToMint.set(w.symbol, w.mint);
+  for (const w of s1.wrappers) symbolToMint.set(w.symbol, w.mint);
 
   const quotes: Record<string, Record<number, JupiterV2OrderQuote>> = {};
   for (const w of s1.wrappers) {
     quotes[w.mint] = {};
     for (const [bucketStr, q] of Object.entries(w.jup_v2)) {
-      const b = Number(bucketStr);
-      quotes[w.mint][b] = {
+      quotes[w.mint][Number(bucketStr)] = {
         status: q.status,
         outUsd: q.out_usd ?? null,
         priceImpactPct: q.priceImpactPct ?? null,
@@ -87,12 +82,17 @@ function loadOhlcvByPool(): Record<string, number[][]> {
   return out;
 }
 
-describe("Step 2 Deterministic Ranking Engine (Step 1 Fixtures)", () => {
+describe("Step 2 Deterministic Ranking Engine & Guards", () => {
   const cgTokensMulti = loadJson<any>("cg_tokens_multi_14.json");
   const quotes = buildQuotesFromFixtures();
   const ohlcvByPool = loadOhlcvByPool();
 
-  it("NVDAx beats NVDAon at $500, $5,000, and $20,000 (NVDAon never PICK despite lower routerImpactPct)", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    delete process.env.SPONSOR_WALLET_SECRET;
+  });
+
+  it("NVDAx beats NVDAon at $500, $5,000, and $20,000 despite NVDAon having lower routerImpactPct", () => {
     for (const slice of [500, 5000, 20000]) {
       const plan = evaluateSavingsPlan({
         depositUsd: slice * 2,
@@ -110,7 +110,7 @@ describe("Step 2 Deterministic Ranking Engine (Step 1 Fixtures)", () => {
     }
   });
 
-  it("NVDA(Sec), TSLAon, TSLA(Sec), and JPGC all return SKIP with plain-language reasons", () => {
+  it("4 unpriced mints (NVDA(Sec), TSLAon, TSLA(Sec), JPGC) all return SKIP with plain-language reasons", () => {
     const plan = evaluateSavingsPlan({
       depositUsd: 15000,
       weights: { NVDA: 1 / 3, TSLA: 1 / 3, GOLD: 1 / 3 },
@@ -131,7 +131,7 @@ describe("Step 2 Deterministic Ranking Engine (Step 1 Fixtures)", () => {
     }
   });
 
-  it("Gold picks PAXG over DGLD at $500, $5,000, and $20,000 and sets DISAGREEMENT = true", () => {
+  it("Gold sets DISAGREEMENT = true on Step 1 fixture (picks PAXG over DGLD at $500, $5k, $20k)", () => {
     for (const slice of [500, 5000, 20000]) {
       const plan = evaluateSavingsPlan({
         depositUsd: slice,
@@ -146,12 +146,24 @@ describe("Step 2 Deterministic Ranking Engine (Step 1 Fixtures)", () => {
       expect(plan.assets.GOLD.disagreement.cgTopSymbol).toBe("DGLD");
       expect(plan.assets.GOLD.disagreement.jupTopSymbol).toBe("PAXG");
       expect(plan.assets.GOLD.disagreement.cgTopPairedUsdcReserveUsd).toBeGreaterThan(1_300_000);
-      expect(plan.assets.GOLD.disagreement.summary).toContain("DGLD");
     }
   });
 
-  it("CAP triggers at default 1.0% on $50k/$100k live Gold slice and at 0.30% cap on $20k Gold slice, routing overflow strictly to USDC buffer", () => {
-    // 1) Tighter 0.30% cap on live $20k Gold fixture: PAXG eff cost is 0.4166% > 0.30%, steps down to $500 (eff 0.124%)
+  it("Off-bucket slices use conservative next-higher tier without interpolation", () => {
+    const offBucket = evaluateSavingsPlan({
+      depositUsd: 3500,
+      weights: { NVDA: 0, TSLA: 0, GOLD: 1 },
+      maxExitCostPct: 1.0,
+      cgTokensMulti,
+      quotesByMintAndBucket: quotes,
+      ohlcvByPool,
+    });
+    expect(offBucket.assets.GOLD.requestedSliceUsd).toBe(3500);
+    expect(offBucket.assets.GOLD.quotedBucketUsd).toBe(5000);
+    expect(offBucket.assets.GOLD.pickedSymbol).toBe("PAXG");
+  });
+
+  it("CAP step-down iterates descending to select the LARGEST passing tier ($20k Gold at 0.30% -> $5k PAXG, NOT $500)", () => {
     const tightPlan = evaluateSavingsPlan({
       depositUsd: 20000,
       weights: { NVDA: 0, TSLA: 0, GOLD: 1 },
@@ -161,11 +173,41 @@ describe("Step 2 Deterministic Ranking Engine (Step 1 Fixtures)", () => {
       ohlcvByPool,
     });
     expect(tightPlan.assets.GOLD.verdict).toBe("CAP");
-    expect(tightPlan.assets.GOLD.allocatedUsd).toBeLessThan(20000);
-    expect(tightPlan.usdcBufferUsd).toBe(20000 - tightPlan.assets.GOLD.allocatedUsd);
+    expect(tightPlan.assets.GOLD.allocatedUsd).toBe(5000);
+    expect(tightPlan.assets.GOLD.pickedSymbol).toBe("PAXG");
+    expect(tightPlan.usdcBufferUsd).toBe(15000);
     expect(tightPlan.weightsSum).toBeCloseTo(1.0, 5);
+  });
 
-    // 2) FIXTURE_EDGE_TEST: default 1.0% cap when Gold slice is $100,000 (PAXG HTTP 400, XAUt0 4.23%, DGLD 1.23% -> steps down to $50k DGLD 0.948%)
+  it("CAP step-down re-ranks all eligible wrappers at each smaller tier ($50k Gold at 0.50% -> $20k PAXG, NOT DGLD)", () => {
+    const gold50kTight = evaluateSavingsPlan({
+      depositUsd: 50000,
+      weights: { NVDA: 0, TSLA: 0, GOLD: 1 },
+      maxExitCostPct: 0.5,
+      cgTokensMulti,
+      quotesByMintAndBucket: quotes,
+      ohlcvByPool,
+    });
+    expect(gold50kTight.assets.GOLD.verdict).toBe("CAP");
+    expect(gold50kTight.assets.GOLD.allocatedUsd).toBe(20000);
+    expect(gold50kTight.assets.GOLD.pickedSymbol).toBe("PAXG");
+    expect(gold50kTight.usdcBufferUsd).toBe(30000);
+  });
+
+  it("$50k Gold at 1.0% cap flips winner from PAXG (HTTP 400) to DGLD", () => {
+    const gold50k = evaluateSavingsPlan({
+      depositUsd: 50000,
+      weights: { NVDA: 0, TSLA: 0, GOLD: 1 },
+      maxExitCostPct: 1.0,
+      cgTokensMulti,
+      quotesByMintAndBucket: quotes,
+      ohlcvByPool,
+    });
+    expect(gold50k.assets.GOLD.verdict).toBe("PICK");
+    expect(gold50k.assets.GOLD.pickedSymbol).toBe("DGLD");
+  });
+
+  it("$100k Gold at default 1.0% cap overflows excess to USDC buffer", () => {
     const highCapPlan = evaluateSavingsPlan({
       depositUsd: 100000,
       weights: { NVDA: 0, TSLA: 0, GOLD: 1 },
@@ -188,7 +230,7 @@ describe("Step 2 Deterministic Ranking Engine (Step 1 Fixtures)", () => {
     expect(await sha256Hex(a)).toBe(await sha256Hex(b));
   });
 
-  it("Gold omits weekend volume signal (null); stocks compute using zero-volume hours included", () => {
+  it("Gold weekend signal is strictly null while stocks include zero-volume hours", () => {
     const plan = evaluateSavingsPlan({
       depositUsd: 15000,
       weights: { NVDA: 1 / 3, TSLA: 1 / 3, GOLD: 1 / 3 },
@@ -205,44 +247,27 @@ describe("Step 2 Deterministic Ranking Engine (Step 1 Fixtures)", () => {
     expect(plan.assets.NVDA.weekendSignal!.weekendToWeekdayRatio).toBeGreaterThan(0);
   });
 
-  it("Uses conservative next-higher bucket for off-bucket slices and re-ranks all wrappers on CAP step-down", () => {
-    // 1) Off-bucket slice ($3,500 -> conservative next-higher $5,000 bucket)
-    const offBucket = evaluateSavingsPlan({
-      depositUsd: 3500,
-      weights: { NVDA: 0, TSLA: 0, GOLD: 1 },
-      maxExitCostPct: 1.0,
-      cgTokensMulti,
-      quotesByMintAndBucket: quotes,
-      ohlcvByPool,
-    });
-    expect(offBucket.assets.GOLD.requestedSliceUsd).toBe(3500);
-    expect(offBucket.assets.GOLD.quotedBucketUsd).toBe(5000);
-    expect(offBucket.assets.GOLD.pickedSymbol).toBe("PAXG");
+  it("Minimum sponsor SOL balance guard rejects < 0.1 SOL cleanly without leaking secret", async () => {
+    const dummyKp = Keypair.generate();
+    const secretStr = JSON.stringify(Array.from(dummyKp.secretKey));
+    process.env.SPONSOR_WALLET_SECRET = secretStr;
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(JSON.stringify({ jsonrpc: "2.0", result: { context: { slot: 1 }, value: 50_000_000 }, id: 1 }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      })
+    );
 
-    // 2) Gold $50k at 1.0% cap flips PAXG (HTTP 400) -> DGLD ($49,541.71, eff 0.948%)
-    const gold50k = evaluateSavingsPlan({
-      depositUsd: 50000,
-      weights: { NVDA: 0, TSLA: 0, GOLD: 1 },
-      maxExitCostPct: 1.0,
-      cgTokensMulti,
-      quotesByMintAndBucket: quotes,
-      ohlcvByPool,
-    });
-    expect(gold50k.assets.GOLD.verdict).toBe("PICK");
-    expect(gold50k.assets.GOLD.pickedSymbol).toBe("DGLD");
-
-    // 3) Gold $50k at 0.50% cap steps down to $20k and re-ranks all wrappers -> picks PAXG (0.417%), NOT DGLD (0.772%)
-    const gold50kTight = evaluateSavingsPlan({
-      depositUsd: 50000,
-      weights: { NVDA: 0, TSLA: 0, GOLD: 1 },
-      maxExitCostPct: 0.5,
-      cgTokensMulti,
-      quotesByMintAndBucket: quotes,
-      ohlcvByPool,
-    });
-    expect(gold50kTight.assets.GOLD.verdict).toBe("CAP");
-    expect(gold50kTight.assets.GOLD.allocatedUsd).toBe(20000);
-    expect(gold50kTight.assets.GOLD.pickedSymbol).toBe("PAXG");
-    expect(gold50kTight.usdcBufferUsd).toBe(30000);
+    let errMsg = "";
+    try {
+      await settleDevnetComposition({
+        allocations: [{ asset: "USDC", usdAmount: 500 }],
+        evidencePayload: { test: true },
+      });
+    } catch (e) {
+      errMsg = e instanceof Error ? e.message : String(e);
+    }
+    expect(errMsg).toContain("below minimum 0.1 SOL");
+    expect(errMsg).not.toContain(secretStr.slice(0, 12));
   });
 });

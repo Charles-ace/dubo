@@ -1,5 +1,9 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {};
+const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/*": ["./data/**/*", "./fixtures/**/*"],
+  },
+};
 
 export default nextConfig;

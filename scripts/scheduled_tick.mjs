@@ -40,10 +40,12 @@ const plan = evaluateSavingsPlan({
   ohlcvByPool: snap.ohlcvByPool,
 });
 
+const canonicalUtc = snap.serverDate ? new Date(snap.serverDate).toISOString() : snap.finishedUtc;
 const entry = {
-  id: `sched-${snap.finishedUtc}`,
+  id: `sched-${canonicalUtc}`,
   kind: "snapshot-evaluation",
-  timestampUtc: snap.finishedUtc,
+  timestampUtc: canonicalUtc,
+  localClockUtc: new Date().toISOString(),
   clockMode: "LIVE",
   summary: `Scheduled snapshot refresh: NVDA=${plan.assets.NVDA.pickedSymbol}, TSLA=${plan.assets.TSLA.pickedSymbol}, GOLD=${plan.assets.GOLD.pickedSymbol}, USDC buffer=$${plan.usdcBufferUsd}.`,
   depositUsd: 15000,

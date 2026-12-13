@@ -1,10 +1,19 @@
+import bs58 from "bs58";
 import { NextRequest, NextResponse } from "next/server";
 import { getDevnetConnection } from "@/lib/devnet";
 import { SPL_MEMO_PROGRAM_ID } from "@/lib/config";
 
 export async function GET(req: NextRequest) {
   const sig = req.nextUrl.searchParams.get("tx")?.trim();
-  if (!sig || !/^[1-9A-HJ-NP-Za-km-z]{64,96}$/.test(sig)) {
+  let isValidSig = false;
+  if (sig && /^[1-9A-HJ-NP-Za-km-z]{80,96}$/.test(sig)) {
+    try {
+      isValidSig = bs58.decode(sig).length === 64;
+    } catch {
+      isValidSig = false;
+    }
+  }
+  if (!sig || !isValidSig) {
     return NextResponse.json({ error: "Valid Devnet transaction signature ?tx=... is required." }, { status: 400 });
   }
 

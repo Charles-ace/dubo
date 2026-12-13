@@ -10,13 +10,17 @@ const EXT_ENV = "C:\\Users\\akpan\\.gemini\\antigravity\\scratch\\flitch-probe\\
 
 if (!process.env.COINGECKO_API_KEY && fs.existsSync(EXT_ENV)) {
   for (const line of fs.readFileSync(EXT_ENV, "utf8").split(/\r?\n/)) {
-    if (line.startsWith("CG_DEMO_KEY=")) {
-      process.env.COINGECKO_API_KEY = line.split("=", 2)[1].trim();
+    const idx = line.indexOf("=");
+    if (idx > 0) {
+      const k = line.slice(0, idx).trim();
+      const v = line.slice(idx + 1).trim();
+      if (k === "CG_DEMO_KEY" && !process.env.COINGECKO_API_KEY) process.env.COINGECKO_API_KEY = v;
+      if ((k === "COINGECKO_API_KEY" || k === "COINGECKO_BASE_URL" || k === "COINGECKO_KEY_HEADER") && !process.env[k]) {
+        process.env[k] = v;
+      }
     }
   }
 }
-process.env.COINGECKO_BASE_URL = process.env.COINGECKO_BASE_URL || "https://pro-api.coingecko.com/api/v3";
-process.env.COINGECKO_KEY_HEADER = process.env.COINGECKO_KEY_HEADER || "x-cg-pro-api-key";
 
 function loadTs(relPath) {
   const out = esbuild.buildSync({
@@ -77,8 +81,10 @@ for (const w of wrappers) {
   }
 }
 
+const canonicalUtc = lastServerDate ? new Date(lastServerDate).toISOString() : new Date().toISOString();
 const snapshot = {
-  finishedUtc: new Date().toISOString(),
+  finishedUtc: canonicalUtc,
+  localClockUtc: new Date().toISOString(),
   serverDate: lastServerDate,
   source: "live",
   resolution: { liveResolvedCount, fixtureFallbackCount },

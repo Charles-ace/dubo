@@ -41,7 +41,9 @@ jobs:
           git add data/
           if git diff --staged --quiet; then
             echo "No data/ changes to commit."
+            exit 0
           else
             git commit -m "chore(data): scheduled snapshot and standing-order tick"
+            git pull --rebase origin main
             git push
           fi

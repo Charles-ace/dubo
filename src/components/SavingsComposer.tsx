@@ -23,14 +23,14 @@ import { evaluateSavingsPlan, SavingsPlanResult } from "@/lib/ranking";
 import type { DecisionLogEntry, MarketSnapshot } from "@/lib/snapshot-store";
 
 const PRESET_DEPOSITS = [
-  { usd: 1500, tag: "$500/slice" },
-  { usd: 3000, tag: "$1k/slice" },
-  { usd: 7500, tag: "$2.5k/slice" },
-  { usd: 15000, tag: "$5k/slice" },
-  { usd: 30000, tag: "$10k/slice" },
-  { usd: 60000, tag: "$20k/slice · Disagreement" },
-  { usd: 150000, tag: "$50k/slice · Gold flip" },
-  { usd: 300000, tag: "$100k/slice · 1% Cap" },
+  { usd: 1500, sliceLabel: "$500/slice" },
+  { usd: 3000, sliceLabel: "$1k/slice" },
+  { usd: 7500, sliceLabel: "$2.5k/slice" },
+  { usd: 15000, sliceLabel: "$5k/slice" },
+  { usd: 30000, sliceLabel: "$10k/slice" },
+  { usd: 60000, sliceLabel: "$20k/slice" },
+  { usd: 150000, sliceLabel: "$50k/slice" },
+  { usd: 300000, sliceLabel: "$100k/slice" },
 ] as const;
 
 interface DepositResponse {
@@ -140,6 +140,50 @@ export default function SavingsComposer() {
       ohlcvByPool: snapshot.ohlcvByPool,
     });
   }, [snapshot, depositUsd, normWeights, maxExitCostPct]);
+
+  const presetTags = useMemo(() => {
+    if (!snapshot) return {} as Record<number, string>;
+    const basePlan = evaluateSavingsPlan({
+      depositUsd: PRESET_DEPOSITS[0].usd,
+      weights: { NVDA: 1 / 3, TSLA: 1 / 3, GOLD: 1 / 3 },
+      maxExitCostPct,
+      cgTokensMulti: snapshot.cgTokensMulti,
+      quotesByMintAndBucket: snapshot.quotesByMintAndBucket,
+      ohlcvByPool: snapshot.ohlcvByPool,
+    });
+    const basePicks = {
+      NVDA: basePlan.assets.NVDA.pickedSymbol,
+      TSLA: basePlan.assets.TSLA.pickedSymbol,
+      GOLD: basePlan.assets.GOLD.pickedSymbol,
+    };
+    const out: Record<number, string> = {};
+    for (const p of PRESET_DEPOSITS) {
+      const ev = evaluateSavingsPlan({
+        depositUsd: p.usd,
+        weights: { NVDA: 1 / 3, TSLA: 1 / 3, GOLD: 1 / 3 },
+        maxExitCostPct,
+        cgTokensMulti: snapshot.cgTokensMulti,
+        quotesByMintAndBucket: snapshot.quotesByMintAndBucket,
+        ohlcvByPool: snapshot.ohlcvByPool,
+      });
+      const tags: string[] = [p.sliceLabel];
+      if (ev.usdcBufferUsd > 0 || (["NVDA", "TSLA", "GOLD"] as const).some((a) => ev.assets[a].verdict === "CAP")) {
+        tags.push("Cap active");
+      }
+      if ((["NVDA", "TSLA", "GOLD"] as const).some((a) => ev.assets[a].disagreement.disagreement)) {
+        tags.push("Disagreement");
+      }
+      if (
+        (["NVDA", "TSLA", "GOLD"] as const).some(
+          (a) => ev.assets[a].pickedSymbol && ev.assets[a].pickedSymbol !== basePicks[a]
+        )
+      ) {
+        tags.push("Winner flip");
+      }
+      out[p.usd] = tags.join(" · ");
+    }
+    return out;
+  }, [snapshot, maxExitCostPct]);
 
   async function handleRunDeposit() {
     setDepositing(true);
@@ -307,6 +351,7 @@ export default function SavingsComposer() {
             <div className="flex flex-wrap gap-2 pt-1">
               {PRESET_DEPOSITS.map((preset) => {
                 const active = depositUsd === preset.usd;
+                const labelTag = presetTags[preset.usd] ?? preset.sliceLabel;
                 return (
                   <button
                     key={preset.usd}
@@ -320,7 +365,7 @@ export default function SavingsComposer() {
                   >
                     ${preset.usd.toLocaleString("en-US")}{" "}
                     <span className={active ? "text-emerald-100" : "text-slate-500"}>
-                      ({preset.tag})
+                      ({labelTag})
                     </span>
                   </button>
                 );
@@ -393,7 +438,7 @@ export default function SavingsComposer() {
                         : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                     }`}
                   >
-                    {v.toFixed(2)}% {v === 0.3 ? "(CAP at $60k)" : v === 1.0 ? "(Default)" : ""}
+                    {v.toFixed(2)}% {v === 1.0 ? "(Default)" : ""}
                   </button>
                 ))}
               </div>

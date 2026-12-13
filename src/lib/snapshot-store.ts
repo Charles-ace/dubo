@@ -4,6 +4,7 @@ import { CgTokensMultiPayload, JupiterV2OrderQuote } from "./ranking";
 
 export interface MarketSnapshot {
   finishedUtc: string;
+  localClockUtc?: string;
   serverDate: string | null;
   source: "live" | "snapshot";
   resolution: {

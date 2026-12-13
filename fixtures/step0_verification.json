@@ -1,0 +1,21 @@
+{
+  "tx_signature": "BuP1vYw8PKWF3jEypFSUeem2hTtuvRsUAd9MS2trebKpsPgSuN5RTCwEiwNg7dBzWXuxjPjNx8o9eVkBDnoWWwk",
+  "instruction_count": 2,
+  "instructions": [
+    {
+      "program": "spl-token",
+      "type": "transfer"
+    },
+    {
+      "program": "spl-memo",
+      "type": "raw/memo"
+    }
+  ],
+  "judge_ata_created_in_same_tx": false,
+  "raw_transfer_amount": "100000000",
+  "destination_token_account": "ADMP3b3wuHisLrzC3UxVzPX4XkS1FPjjFH5bKFD3UeX4",
+  "memo_text": "bd7bb436cbe9def52862a21619fcc818cace5341cf21288a55b39f4e09ae1a0f",
+  "local_sha256_hex": "bd7bb436cbe9def52862a21619fcc818cace5341cf21288a55b39f4e09ae1a0f",
+  "sha256_matches_memo": true,
+  "sponsor_devnet_sol_balance": 4.99528985
+}

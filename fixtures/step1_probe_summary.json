@@ -1,0 +1,972 @@
+{
+  "probe_utc": "2026-12-13T17:03:37.578168+00:00",
+  "cg_base_url": "https://pro-api.coingecko.com/api/v3",
+  "cg_statuses": {
+    "rwas_markets": {
+      "status": 200,
+      "ms": 1118.7
+    },
+    "rwas_nvidia": {
+      "status": 200,
+      "ms": 637.5
+    },
+    "rwas_tesla": {
+      "status": 200,
+      "ms": 747.2
+    },
+    "rwas_gold": {
+      "status": 200,
+      "ms": 751.5
+    },
+    "tokens_multi_14": {
+      "status": 200,
+      "ms": 698.3
+    }
+  },
+  "ohlcv_counts": {
+    "NVDAx": {
+      "pool": "49iMatQtoyabsYAQc8GafVq6aeBFVDxSRH44oiatyyw6",
+      "status": 200,
+      "ms": 644.2,
+      "candles": 500,
+      "zero_vol_candles": 0
+    },
+    "NVDAon": {
+      "pool": "Hrxr1QebBryjbHkfpE2t8sBNRNe2hFcRfToaNmkLtEgT",
+      "status": 200,
+      "ms": 658.6,
+      "candles": 436,
+      "zero_vol_candles": 421
+    },
+    "NVDA(BP)": {
+      "pool": "39WocYEPr94xTaR7xpc9phndeH7cm1mBzQTkg7aHh1cZ",
+      "status": 200,
+      "ms": 662.4,
+      "candles": 500,
+      "zero_vol_candles": 1
+    },
+    "TSLAx": {
+      "pool": "8aDaBQkTrS6HVMjyc6EZebgdiaXhLYGriDWKWWp1NpFF",
+      "status": 200,
+      "ms": 781.6,
+      "candles": 500,
+      "zero_vol_candles": 2
+    },
+    "TSLAon": {
+      "status": "NO_TOP_POOL"
+    },
+    "TSLA(BP)": {
+      "pool": "4hZm9mBGP4A8hXM9TB7DnfqfYT7qrXr58q8jYXcXLDo3",
+      "status": 200,
+      "ms": 750.1,
+      "candles": 500,
+      "zero_vol_candles": 33
+    }
+  },
+  "jup_v1_statuses": [
+    200,
+    400
+  ],
+  "jup_v2_statuses": [
+    200
+  ],
+  "jup_rate_headers_sample": [
+    {
+      "x-ratelimit-remaining": "99",
+      "x-ratelimit-current": "1",
+      "x-ratelimit-reset": "1797190961"
+    },
+    {
+      "x-ratelimit-remaining": "19",
+      "x-ratelimit-current": "1",
+      "x-ratelimit-reset": "1797190963"
+    },
+    {
+      "x-ratelimit-remaining": "98",
+      "x-ratelimit-current": "2",
+      "x-ratelimit-reset": "1797190961"
+    }
+  ],
+  "dgld_raw_snippets": {
+    "v1_quote_500": {
+      "inputMint": "dg1dmo6NZNagkwB6EAfUeaco6CFXFLRhb1KCrsqXTVz",
+      "inAmount": "133869195",
+      "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "outAmount": "68928",
+      "otherAmountThreshold": "68239",
+      "swapMode": "ExactIn",
+      "slippageBps": 100,
+      "platformFee": null,
+      "priceImpactPct": "0.9998621858506048087258287027",
+      "routePlan": [
+        {
+          "swapInfo": {
+            "ammKey": "GfzSrNv4vvzJzWg8Ysp31dEzJEqShQMnNSF9nsjBsyNq",
+            "label": "Manifest",
+            "inputMint": "dg1dmo6NZNagkwB6EAfUeaco6CFXFLRhb1KCrsqXTVz",
+            "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "inAmount": "133869195",
+            "outAmount": "68928",
+            "updateContextSlot": "481129142"
+          },
+          "percent": 100,
+          "bps": null
+        }
+      ],
+      "contextSlot": 481129394,
+      "timeTaken": 5.1923e-05,
+      "swapUsdValue": "0.068906007157498268352",
+      "mostReliableAmmsQuoteReport": {
+        "info": {
+          "FSHE9ZorimU6ahwrzQxXnTXxau2Nk1FVsbMnehNtVTb9": "Not found",
+          "BZtgQEyS6eXUXicYPHecYQ7PybqodXQMvkjUbP4R8mUU": "Not used RG: FullLiquidIntermediate, contains ALT: true"
+        }
+      },
+      "longtailMarketQuoteReport": null,
+      "useIncurredSlippageForQuoting": null,
+      "useRewards": null,
+      "loadedLongtailToken": false,
+      "instructionVersion": null,
+      "transactionVersion": 0
+    },
+    "v2_order_500": {
+      "swapType": "aggregator",
+      "inAmount": "133869195",
+      "outAmount": "496840830",
+      "otherAmountThreshold": "496840830",
+      "swapMode": "ExactIn",
+      "slippageBps": 0,
+      "priceImpactPct": "-0.006570987350047764",
+      "routePlan": [
+        {
+          "percent": 100,
+          "bps": 10000,
+          "usdValue": 496.70681099536347,
+          "swapInfo": {
+            "ammKey": "rQsUkcKpia3v3VykWVNZWALuYehNZSTTjDa7qJ3oxWs",
+            "label": "Hadron",
+            "inputMint": "dg1dmo6NZNagkwB6EAfUeaco6CFXFLRhb1KCrsqXTVz",
+            "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "inAmount": "133869195",
+            "outAmount": "497338168"
+          }
+        }
+      ],
+      "feeMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "feeBps": 10,
+      "platformFee": {
+        "feeBps": 10,
+        "feeMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+      },
+      "signatureFeeLamports": 0,
+      "signatureFeePayer": null,
+      "prioritizationFeeLamports": 0,
+      "prioritizationFeePayer": null,
+      "rentFeeLamports": 0,
+      "rentFeePayer": null,
+      "transaction": null,
+      "gasless": false,
+      "jitOptimized": false,
+      "taker": null,
+      "inputMint": "dg1dmo6NZNagkwB6EAfUeaco6CFXFLRhb1KCrsqXTVz",
+      "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "router": "metis",
+      "guaranteedPrice": false,
+      "requestId": "01a270ee-bd8a-756e-81ca-2f142e7bb2d8",
+      "inUsdValue": 499.992253770008,
+      "outUsdValue": 496.7068109953634,
+      "swapUsdValue": 496.7068109953634,
+      "priceImpact": -0.6570987350047763,
+      "mode": "ultra",
+      "totalTime": 9
+    }
+  },
+  "wrappers": [
+    {
+      "asset": "NVDA",
+      "symbol": "NVDAx",
+      "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "decimals": 8,
+      "omitted": false,
+      "price_usd": 127.789990246,
+      "paired_usdc_reserve": "457670.051917867415490782665923302726435382062890010768",
+      "dex_pool_type": "raydium-clmm (NVDAx / USDC)",
+      "jup_v1": {
+        "500": {
+          "status": 200,
+          "out_usd": 501.99,
+          "priceImpactPct": "0.0003294144436582176465145827",
+          "routes": [
+            "GoonFi V2"
+          ]
+        },
+        "5000": {
+          "status": 200,
+          "out_usd": 5018.96,
+          "priceImpactPct": "0.0005222711299055820854698586",
+          "routes": [
+            "GoonFi V2",
+            "Whirlpool"
+          ]
+        },
+        "20000": {
+          "status": 200,
+          "out_usd": 20063.66,
+          "priceImpactPct": "0.001129602349288079269374022",
+          "routes": [
+            "GoonFi V2",
+            "Raydium CLMM",
+            "Whirlpool"
+          ]
+        }
+      },
+      "jup_v2": {
+        "500": {
+          "status": 200,
+          "out_usd": 501.45,
+          "priceImpactPct": "-0.004068670267860873",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "metis"
+        },
+        "5000": {
+          "status": 200,
+          "out_usd": 5013.1,
+          "priceImpactPct": "-0.004337062165042677",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "metis"
+        },
+        "20000": {
+          "status": 200,
+          "out_usd": 20039.12,
+          "priceImpactPct": "-0.004997598828217705",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "metis"
+        }
+      }
+    },
+    {
+      "asset": "NVDA",
+      "symbol": "NVDAon",
+      "mint": "gEGtLTPNQ7jcg25zTetkbmF7teoDLcrfTnQfmn2ondo",
+      "decimals": 9,
+      "omitted": false,
+      "price_usd": 132.9816498641,
+      "paired_usdc_reserve": "non-USDC quote (NVDAon / USDT)",
+      "dex_pool_type": "manifest (NVDAon / USDT)",
+      "jup_v1": {
+        "500": {
+          "status": 400,
+          "error": {
+            "error": "No routes found",
+            "errorCode": "NO_ROUTES_FOUND"
+          }
+        },
+        "5000": {
+          "status": 400,
+          "error": {
+            "error": "No routes found",
+            "errorCode": "NO_ROUTES_FOUND"
+          }
+        },
+        "20000": {
+          "status": 400,
+          "error": {
+            "error": "No routes found",
+            "errorCode": "NO_ROUTES_FOUND"
+          }
+        }
+      },
+      "jup_v2": {
+        "500": {
+          "status": 200,
+          "out_usd": 481.98,
+          "priceImpactPct": "-0.003857359929345312",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "jupiterz"
+        },
+        "5000": {
+          "status": 200,
+          "out_usd": 4819.77,
+          "priceImpactPct": "-0.0038573608567615612",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "jupiterz"
+        },
+        "20000": {
+          "status": 200,
+          "out_usd": 19279.1,
+          "priceImpactPct": "-0.0038573609534771954",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "jupiterz"
+        }
+      }
+    },
+    {
+      "asset": "NVDA",
+      "symbol": "NVDA(BP)",
+      "mint": "NVDAVuiB7hwd3m5Wa1JuHNovPaPG6BH1QNztbKFxNjv",
+      "decimals": 6,
+      "omitted": false,
+      "price_usd": 127.8845606017,
+      "paired_usdc_reserve": "non-USDC quote (NVDA / SOL)",
+      "dex_pool_type": "raydium-clmm (NVDA / SOL)",
+      "jup_v1": {
+        "500": {
+          "status": 200,
+          "out_usd": 500.82,
+          "priceImpactPct": "0",
+          "routes": [
+            "Meteora DLMM",
+            "GoonFi V2"
+          ]
+        },
+        "5000": {
+          "status": 200,
+          "out_usd": 5006.75,
+          "priceImpactPct": "0",
+          "routes": [
+            "Meteora DLMM",
+            "Whirlpool",
+            "GoonFi V2",
+            "Whirlpool"
+          ]
+        },
+        "20000": {
+          "status": 200,
+          "out_usd": 20011.8,
+          "priceImpactPct": "0.0003420312695228859015927008",
+          "routes": [
+            "Meteora DLMM",
+            "Whirlpool",
+            "GoonFi V2",
+            "Raydium CLMM"
+          ]
+        }
+      },
+      "jup_v2": {
+        "500": {
+          "status": 200,
+          "out_usd": 500.43,
+          "priceImpactPct": "-0.0036505571068623484",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "jupiterz"
+        },
+        "5000": {
+          "status": 200,
+          "out_usd": 5002.93,
+          "priceImpactPct": "-0.003931496906015984",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "jupiterz"
+        },
+        "20000": {
+          "status": 200,
+          "out_usd": 20000.54,
+          "priceImpactPct": "-0.004487379401650204",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "jupiterz"
+        }
+      }
+    },
+    {
+      "asset": "NVDA",
+      "symbol": "NVDA(Sec)",
+      "mint": "6yqHep7MGiy3tTkQv54BkjiATGdVszWZCp36j1VPCsF3",
+      "decimals": 6,
+      "omitted": false,
+      "price_usd": null,
+      "paired_usdc_reserve": "NONE",
+      "dex_pool_type": "NONE",
+      "jup_v1": {
+        "500": {
+          "status": "NO_PRICE"
+        },
+        "5000": {
+          "status": "NO_PRICE"
+        },
+        "20000": {
+          "status": "NO_PRICE"
+        }
+      },
+      "jup_v2": {
+        "500": {
+          "status": "NO_PRICE"
+        },
+        "5000": {
+          "status": "NO_PRICE"
+        },
+        "20000": {
+          "status": "NO_PRICE"
+        }
+      }
+    },
+    {
+      "asset": "TSLA",
+      "symbol": "TSLAx",
+      "mint": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+      "decimals": 8,
+      "omitted": false,
+      "price_usd": 351.1963284141,
+      "paired_usdc_reserve": "585702.939097531015794529095216305637504599828352087067",
+      "dex_pool_type": "raydium-clmm (TSLAx / USDC)",
+      "jup_v1": {
+        "500": {
+          "status": 200,
+          "out_usd": 501.77,
+          "priceImpactPct": "0.0001769076885717637116270081",
+          "routes": [
+            "GoonFi V2"
+          ]
+        },
+        "5000": {
+          "status": 200,
+          "out_usd": 5016.86,
+          "priceImpactPct": "0.0003364015616773334895725071",
+          "routes": [
+            "GoonFi V2",
+            "Whirlpool"
+          ]
+        },
+        "20000": {
+          "status": 200,
+          "out_usd": 20043.1,
+          "priceImpactPct": "0.0006011113958877737357474623",
+          "routes": [
+            "Raydium CLMM",
+            "GoonFi V2"
+          ]
+        }
+      },
+      "jup_v2": {
+        "500": {
+          "status": 200,
+          "out_usd": 501.44,
+          "priceImpactPct": "0.0018729461932745898",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "jupiterz"
+        },
+        "5000": {
+          "status": 200,
+          "out_usd": 5011.71,
+          "priceImpactPct": "0.0013301782482124042",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "jupiterz"
+        },
+        "20000": {
+          "status": 200,
+          "out_usd": 20010.57,
+          "priceImpactPct": "-0.0004825345407103016",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "jupiterz"
+        }
+      }
+    },
+    {
+      "asset": "TSLA",
+      "symbol": "TSLAon",
+      "mint": "KeGv7bsfR4MheC1CkmnAVceoApjrkvBhHYjWb67ondo",
+      "decimals": 9,
+      "omitted": false,
+      "price_usd": null,
+      "paired_usdc_reserve": "NONE",
+      "dex_pool_type": "NONE",
+      "jup_v1": {
+        "500": {
+          "status": "NO_PRICE"
+        },
+        "5000": {
+          "status": "NO_PRICE"
+        },
+        "20000": {
+          "status": "NO_PRICE"
+        }
+      },
+      "jup_v2": {
+        "500": {
+          "status": "NO_PRICE"
+        },
+        "5000": {
+          "status": "NO_PRICE"
+        },
+        "20000": {
+          "status": "NO_PRICE"
+        }
+      }
+    },
+    {
+      "asset": "TSLA",
+      "symbol": "TSLA(BP)",
+      "mint": "TSLAqBbv4CNCnzWFeB7LmydAyEiNMJtve7DYKLpdK4S",
+      "decimals": 6,
+      "omitted": false,
+      "price_usd": 352.1627772055,
+      "paired_usdc_reserve": "236047.7893444056788459773307429476950896543442201517308",
+      "dex_pool_type": "orca (TSLA / USDC)",
+      "jup_v1": {
+        "500": {
+          "status": 200,
+          "out_usd": 500.24,
+          "priceImpactPct": "0.0002859076142533985599853372",
+          "routes": [
+            "Meteora DLMM",
+            "GoonFi V2"
+          ]
+        },
+        "5000": {
+          "status": 200,
+          "out_usd": 5000.32,
+          "priceImpactPct": "0.0006980873532986353026320892",
+          "routes": [
+            "Meteora DLMM",
+            "Raydium CLMM",
+            "GoonFi V2",
+            "Whirlpool"
+          ]
+        },
+        "20000": {
+          "status": 200,
+          "out_usd": 19964.83,
+          "priceImpactPct": "0.0025187299348506512187466311",
+          "routes": [
+            "Whirlpool",
+            "Meteora DLMM",
+            "GoonFi V2",
+            "Raydium CLMM"
+          ]
+        }
+      },
+      "jup_v2": {
+        "500": {
+          "status": 200,
+          "out_usd": 499.98,
+          "priceImpactPct": "0.0017306333931985927",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "jupiterz"
+        },
+        "5000": {
+          "status": 200,
+          "out_usd": 4997.24,
+          "priceImpactPct": "0.0012126296293428385",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "jupiterz"
+        },
+        "20000": {
+          "status": 200,
+          "out_usd": 19952.36,
+          "priceImpactPct": "-0.0006200372320863404",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "metis"
+        }
+      }
+    },
+    {
+      "asset": "TSLA",
+      "symbol": "TSLA(Sec)",
+      "mint": "HMgreFGFGZswE8L2zF2hNeWaSunwFAV93gWiTB9tjFUv",
+      "decimals": 6,
+      "omitted": false,
+      "price_usd": null,
+      "paired_usdc_reserve": "NONE",
+      "dex_pool_type": "NONE",
+      "jup_v1": {
+        "500": {
+          "status": "NO_PRICE"
+        },
+        "5000": {
+          "status": "NO_PRICE"
+        },
+        "20000": {
+          "status": "NO_PRICE"
+        }
+      },
+      "jup_v2": {
+        "500": {
+          "status": "NO_PRICE"
+        },
+        "5000": {
+          "status": "NO_PRICE"
+        },
+        "20000": {
+          "status": "NO_PRICE"
+        }
+      }
+    },
+    {
+      "asset": "Gold",
+      "symbol": "PAXG",
+      "mint": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+      "decimals": 6,
+      "omitted": false,
+      "price_usd": 3706.8989320144,
+      "paired_usdc_reserve": "21075.0860634416161402173439491320682676430815732100629",
+      "dex_pool_type": "zerofi (PAXG / USDC)",
+      "jup_v1": {
+        "500": {
+          "status": 200,
+          "out_usd": 499.58,
+          "priceImpactPct": "0",
+          "routes": [
+            "Whirlpool",
+            "Whirlpool"
+          ]
+        },
+        "5000": {
+          "status": 200,
+          "out_usd": 4990.15,
+          "priceImpactPct": "0.0011078818695212474731839139",
+          "routes": [
+            "Whirlpool",
+            "Whirlpool",
+            "Whirlpool",
+            "Raydium CLMM"
+          ]
+        },
+        "20000": {
+          "status": 200,
+          "out_usd": 19852.91,
+          "priceImpactPct": "0.0064972214270736557997754698",
+          "routes": [
+            "Whirlpool",
+            "Raydium CLMM",
+            "Whirlpool",
+            "Raydium CLMM"
+          ]
+        }
+      },
+      "jup_v2": {
+        "500": {
+          "status": 200,
+          "out_usd": 499.38,
+          "priceImpactPct": "-0.000366149659251413",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "metis"
+        },
+        "5000": {
+          "status": 200,
+          "out_usd": 4990.76,
+          "priceImpactPct": "-0.0009646205230069827",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "metis"
+        },
+        "20000": {
+          "status": 200,
+          "out_usd": 19916.68,
+          "priceImpactPct": "-0.003285358518487524",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "metis"
+        }
+      }
+    },
+    {
+      "asset": "Gold",
+      "symbol": "XAUt0",
+      "mint": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+      "decimals": 6,
+      "omitted": false,
+      "price_usd": 3715.8158734432,
+      "paired_usdc_reserve": "non-USDC quote (XAUt0 / GLDx)",
+      "dex_pool_type": "raydium-clmm (XAUt0 / GLDx)",
+      "jup_v1": {
+        "500": {
+          "status": 200,
+          "out_usd": 498.89,
+          "priceImpactPct": "0.0007637951950695454075695254",
+          "routes": [
+            "Meteora DLMM",
+            "Deriverse"
+          ]
+        },
+        "5000": {
+          "status": 200,
+          "out_usd": 4982.88,
+          "priceImpactPct": "0.0019920431773314333584186744",
+          "routes": [
+            "Meteora DLMM Pro",
+            "Deriverse",
+            "Raydium CLMM",
+            "Whirlpool"
+          ]
+        },
+        "20000": {
+          "status": 200,
+          "out_usd": 19861.65,
+          "priceImpactPct": "0.0054905567317338223570775534",
+          "routes": [
+            "Raydium CLMM",
+            "Raydium CLMM",
+            "Whirlpool",
+            "Raydium CLMM"
+          ]
+        }
+      },
+      "jup_v2": {
+        "500": {
+          "status": 200,
+          "out_usd": 498.5,
+          "priceImpactPct": "-0.0019474237014139595",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "metis"
+        },
+        "5000": {
+          "status": 200,
+          "out_usd": 4981.03,
+          "priceImpactPct": "-0.0027324614197941294",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "metis"
+        },
+        "20000": {
+          "status": 200,
+          "out_usd": 19866.22,
+          "priceImpactPct": "-0.005630647296267194",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "metis"
+        }
+      }
+    },
+    {
+      "asset": "Gold",
+      "symbol": "VNXAU",
+      "mint": "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+      "decimals": 9,
+      "omitted": false,
+      "price_usd": 119.3153623335,
+      "paired_usdc_reserve": "39799.5304101990950297489183264542285938497173405813854",
+      "dex_pool_type": "raydium-clmm (VNXAU / USDC)",
+      "jup_v1": {
+        "500": {
+          "status": 200,
+          "out_usd": 499.39,
+          "priceImpactPct": "0.0027323645897437336327155002",
+          "routes": [
+            "Whirlpool",
+            "Meteora DLMM",
+            "Deriverse"
+          ]
+        },
+        "5000": {
+          "status": 200,
+          "out_usd": 4969.36,
+          "priceImpactPct": "0.0076285417854195548711777441",
+          "routes": [
+            "Whirlpool",
+            "Meteora DLMM Pro",
+            "Deriverse",
+            "Raydium CLMM"
+          ]
+        },
+        "20000": {
+          "status": 200,
+          "out_usd": 19564.27,
+          "priceImpactPct": "0.0232627878675984376561249287",
+          "routes": [
+            "Raydium CLMM",
+            "Whirlpool",
+            "Meteora DLMM Pro",
+            "Deriverse"
+          ]
+        }
+      },
+      "jup_v2": {
+        "500": {
+          "status": 200,
+          "out_usd": 499.06,
+          "priceImpactPct": "-0.003344996581056397",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "metis"
+        },
+        "5000": {
+          "status": 200,
+          "out_usd": 4964.4,
+          "priceImpactPct": "-0.008570464489846063",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "metis"
+        },
+        "20000": {
+          "status": 200,
+          "out_usd": 19544.71,
+          "priceImpactPct": "-0.024191288217540474",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "metis"
+        }
+      }
+    },
+    {
+      "asset": "Gold",
+      "symbol": "XAUM",
+      "mint": "5aLhp9VnUEKcsdtkfsf2DUgpJfomx7GmYVny24dHUZoB",
+      "decimals": 9,
+      "omitted": false,
+      "price_usd": 3720.7997886056,
+      "paired_usdc_reserve": "44697.9145444394075023726997702043864135443566275267468",
+      "dex_pool_type": "raydium-clmm (XAUM / USDC)",
+      "jup_v1": {
+        "500": {
+          "status": 200,
+          "out_usd": 495.35,
+          "priceImpactPct": "0.0091840006731980390651386731",
+          "routes": [
+            "Raydium CLMM"
+          ]
+        },
+        "5000": {
+          "status": 200,
+          "out_usd": 4891.9,
+          "priceImpactPct": "0.0215112212324869414349473949",
+          "routes": [
+            "Raydium CLMM"
+          ]
+        },
+        "20000": {
+          "status": 200,
+          "out_usd": 19389.95,
+          "priceImpactPct": "0.030393769928010407857334889",
+          "routes": [
+            "Raydium CLMM"
+          ]
+        }
+      },
+      "jup_v2": {
+        "500": {
+          "status": 200,
+          "out_usd": 494.86,
+          "priceImpactPct": "-0.010125974681293136",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "metis"
+        },
+        "5000": {
+          "status": 200,
+          "out_usd": 4887.0,
+          "priceImpactPct": "-0.02244147651481686",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "metis"
+        },
+        "20000": {
+          "status": 200,
+          "out_usd": 19370.56,
+          "priceImpactPct": "-0.03131558051878871",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "metis"
+        }
+      }
+    },
+    {
+      "asset": "Gold",
+      "symbol": "DGLD",
+      "mint": "dg1dmo6NZNagkwB6EAfUeaco6CFXFLRhb1KCrsqXTVz",
+      "decimals": 9,
+      "omitted": false,
+      "price_usd": 3734.9892284728,
+      "paired_usdc_reserve": "1366353.6802481625557900759252732849104442932950787154736",
+      "dex_pool_type": "hadron (DGLD / USDC)",
+      "jup_v1": {
+        "500": {
+          "status": 200,
+          "out_usd": 0.07,
+          "priceImpactPct": "0.9998621858506048087258287027",
+          "routes": [
+            "Manifest"
+          ]
+        },
+        "5000": {
+          "status": 200,
+          "out_usd": 0.67,
+          "priceImpactPct": "0.9998657729608906869237625253",
+          "routes": [
+            "Manifest"
+          ]
+        },
+        "20000": {
+          "status": 200,
+          "out_usd": 2.68,
+          "priceImpactPct": "0.9998660718201857530318427562",
+          "routes": [
+            "Manifest"
+          ]
+        }
+      },
+      "jup_v2": {
+        "500": {
+          "status": 200,
+          "out_usd": 496.84,
+          "priceImpactPct": "-0.006570987350047764",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "metis"
+        },
+        "5000": {
+          "status": 200,
+          "out_usd": 4967.11,
+          "priceImpactPct": "-0.006829931927319891",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "metis"
+        },
+        "20000": {
+          "status": 200,
+          "out_usd": 19851.19,
+          "priceImpactPct": "-0.007721018437452399",
+          "errorCode": null,
+          "errorMessage": null,
+          "router": "metis"
+        }
+      }
+    },
+    {
+      "asset": "Gold",
+      "symbol": "JPGC",
+      "mint": "JPGCPKWfGCEMRraSKhsCcn1qvs7qVaLjmq6ihveXn62",
+      "decimals": 8,
+      "omitted": false,
+      "price_usd": null,
+      "paired_usdc_reserve": "NONE",
+      "dex_pool_type": "NONE",
+      "jup_v1": {
+        "500": {
+          "status": "NO_PRICE"
+        },
+        "5000": {
+          "status": "NO_PRICE"
+        },
+        "20000": {
+          "status": "NO_PRICE"
+        }
+      },
+      "jup_v2": {
+        "500": {
+          "status": "NO_PRICE"
+        },
+        "5000": {
+          "status": "NO_PRICE"
+        },
+        "20000": {
+          "status": "NO_PRICE"
+        }
+      }
+    }
+  ]
+}

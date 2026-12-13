@@ -1,0 +1,207 @@
+import { describe, it, expect } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { canonicalizeJson, sha256Hex } from "../src/lib/canonical";
+import { evaluateSavingsPlan, JupiterV2OrderQuote } from "../src/lib/ranking";
+
+const FIXTURES_DIR = path.resolve(__dirname, "../fixtures");
+
+function loadJson<T>(name: string): T {
+  return JSON.parse(fs.readFileSync(path.join(FIXTURES_DIR, name), "utf8")) as T;
+}
+
+function buildQuotesFromFixtures() {
+  const s1 = loadJson<{
+    wrappers: Array<{
+      mint: string;
+      jup_v2: Record<string, JupiterV2OrderQuote & { out_usd?: number }>;
+    }>;
+  }>("step1_probe_summary.json");
+  const p5 = loadJson<{
+    quotes: Array<{
+      symbol: string;
+      slice_usd: number;
+      status: number;
+      out_usd: number | null;
+      priceImpactPct: string | null;
+      router: string | null;
+      errorCode: string | null;
+    }>;
+  }>("precheck5_50k_100k.json");
+
+  const symbolToMint = new Map<string, string>();
+  const cgMulti = loadJson<{ data: Array<{ attributes: { address: string; symbol: string } }> }>(
+    "cg_tokens_multi_14.json"
+  );
+  // Map from step1_probe_summary
+  const s1Full = loadJson<{ wrappers: Array<{ symbol: string; mint: string }> }>(
+    "step1_probe_summary.json"
+  );
+  for (const w of s1Full.wrappers) symbolToMint.set(w.symbol, w.mint);
+
+  const quotes: Record<string, Record<number, JupiterV2OrderQuote>> = {};
+  for (const w of s1.wrappers) {
+    quotes[w.mint] = {};
+    for (const [bucketStr, q] of Object.entries(w.jup_v2)) {
+      const b = Number(bucketStr);
+      quotes[w.mint][b] = {
+        status: q.status,
+        outUsd: q.out_usd ?? null,
+        priceImpactPct: q.priceImpactPct ?? null,
+        router: q.router ?? null,
+        errorCode: q.errorCode ?? null,
+        errorMessage: q.errorMessage ?? null,
+        routePlan: q.out_usd ? [{}] : [],
+      };
+    }
+  }
+  for (const q of p5.quotes) {
+    const mint = symbolToMint.get(q.symbol);
+    if (!mint) continue;
+    quotes[mint] = quotes[mint] ?? {};
+    quotes[mint][q.slice_usd] = {
+      status: q.status,
+      outUsd: q.out_usd,
+      priceImpactPct: q.priceImpactPct,
+      router: q.router,
+      errorCode: q.errorCode,
+      routePlan: q.out_usd ? [{}] : [],
+    };
+  }
+  return quotes;
+}
+
+function loadOhlcvByPool(): Record<string, number[][]> {
+  const files = [
+    ["49iMatQtoyabsYAQc8GafVq6aeBFVDxSRH44oiatyyw6", "cg_ohlcv_NVDAx.json"],
+    ["Hrxr1QebBryjbHkfpE2t8sBNRNe2hFcRfToaNmkLtEgT", "cg_ohlcv_NVDAon.json"],
+    ["39WocYEPr94xTaR7xpc9phndeH7cm1mBzQTkg7aHh1cZ", "cg_ohlcv_NVDABP.json"],
+    ["8aDaBQkTrS6HVMjyc6EZebgdiaXhLYGriDWKWWp1NpFF", "cg_ohlcv_TSLAx.json"],
+    ["4hZm9mBGP4A8hXM9TB7DnfqfYT7qrXr58q8jYXcXLDo3", "cg_ohlcv_TSLABP.json"],
+  ];
+  const out: Record<string, number[][]> = {};
+  for (const [pool, file] of files) {
+    const d = loadJson<{ data?: { attributes?: { ohlcv_list?: number[][] } } }>(file);
+    out[pool] = d.data?.attributes?.ohlcv_list ?? [];
+  }
+  return out;
+}
+
+describe("Step 2 Deterministic Ranking Engine (Step 1 Fixtures)", () => {
+  const cgTokensMulti = loadJson<any>("cg_tokens_multi_14.json");
+  const quotes = buildQuotesFromFixtures();
+  const ohlcvByPool = loadOhlcvByPool();
+
+  it("NVDAx beats NVDAon at $500, $5,000, and $20,000 (NVDAon never PICK despite lower routerImpactPct)", () => {
+    for (const slice of [500, 5000, 20000]) {
+      const plan = evaluateSavingsPlan({
+        depositUsd: slice * 2,
+        weights: { NVDA: 0.5, TSLA: 0.5, GOLD: 0 },
+        maxExitCostPct: 1.0,
+        cgTokensMulti,
+        quotesByMintAndBucket: quotes,
+        ohlcvByPool,
+      });
+      expect(plan.assets.NVDA.verdict).toBe("PICK");
+      expect(plan.assets.NVDA.pickedSymbol).toBe("NVDAx");
+      const nvdaon = plan.assets.NVDA.candidates.find((c) => c.symbol === "NVDAon");
+      expect(nvdaon?.status).toBe("ELIGIBLE");
+      expect(nvdaon?.shortfallVsCgPct).toBeGreaterThan(3.0);
+    }
+  });
+
+  it("NVDA(Sec), TSLAon, TSLA(Sec), and JPGC all return SKIP with plain-language reasons", () => {
+    const plan = evaluateSavingsPlan({
+      depositUsd: 15000,
+      weights: { NVDA: 1 / 3, TSLA: 1 / 3, GOLD: 1 / 3 },
+      maxExitCostPct: 1.0,
+      cgTokensMulti,
+      quotesByMintAndBucket: quotes,
+      ohlcvByPool,
+    });
+    const allCandidates = [
+      ...plan.assets.NVDA.candidates,
+      ...plan.assets.TSLA.candidates,
+      ...plan.assets.GOLD.candidates,
+    ];
+    for (const sym of ["NVDA(Sec)", "TSLAon", "TSLA(Sec)", "JPGC"]) {
+      const c = allCandidates.find((x) => x.symbol === sym);
+      expect(c?.status).toBe("SKIP");
+      expect(c?.skipReason).toBeTruthy();
+    }
+  });
+
+  it("Gold picks PAXG over DGLD at $500, $5,000, and $20,000 and sets DISAGREEMENT = true", () => {
+    for (const slice of [500, 5000, 20000]) {
+      const plan = evaluateSavingsPlan({
+        depositUsd: slice,
+        weights: { NVDA: 0, TSLA: 0, GOLD: 1 },
+        maxExitCostPct: 1.0,
+        cgTokensMulti,
+        quotesByMintAndBucket: quotes,
+        ohlcvByPool,
+      });
+      expect(plan.assets.GOLD.pickedSymbol).toBe("PAXG");
+      expect(plan.assets.GOLD.disagreement.disagreement).toBe(true);
+      expect(plan.assets.GOLD.disagreement.cgTopSymbol).toBe("DGLD");
+      expect(plan.assets.GOLD.disagreement.jupTopSymbol).toBe("PAXG");
+      expect(plan.assets.GOLD.disagreement.cgTopPairedUsdcReserveUsd).toBeGreaterThan(1_300_000);
+      expect(plan.assets.GOLD.disagreement.summary).toContain("DGLD");
+    }
+  });
+
+  it("CAP triggers at default 1.0% on $50k/$100k live Gold slice and at 0.30% cap on $20k Gold slice, routing overflow strictly to USDC buffer", () => {
+    // 1) Tighter 0.30% cap on live $20k Gold fixture: PAXG eff cost is 0.4166% > 0.30%, steps down to $500 (eff 0.124%)
+    const tightPlan = evaluateSavingsPlan({
+      depositUsd: 20000,
+      weights: { NVDA: 0, TSLA: 0, GOLD: 1 },
+      maxExitCostPct: 0.3,
+      cgTokensMulti,
+      quotesByMintAndBucket: quotes,
+      ohlcvByPool,
+    });
+    expect(tightPlan.assets.GOLD.verdict).toBe("CAP");
+    expect(tightPlan.assets.GOLD.allocatedUsd).toBeLessThan(20000);
+    expect(tightPlan.usdcBufferUsd).toBe(20000 - tightPlan.assets.GOLD.allocatedUsd);
+    expect(tightPlan.weightsSum).toBeCloseTo(1.0, 5);
+
+    // 2) FIXTURE_EDGE_TEST: default 1.0% cap when Gold slice is $100,000 (PAXG HTTP 400, XAUt0 4.23%, DGLD 1.23% -> steps down to $50k DGLD 0.948%)
+    const highCapPlan = evaluateSavingsPlan({
+      depositUsd: 100000,
+      weights: { NVDA: 0, TSLA: 0, GOLD: 1 },
+      maxExitCostPct: 1.0,
+      cgTokensMulti,
+      quotesByMintAndBucket: quotes,
+      ohlcvByPool,
+    });
+    expect(highCapPlan.assets.GOLD.verdict).toBe("CAP");
+    expect(highCapPlan.assets.GOLD.pickedSymbol).toBe("DGLD");
+    expect(highCapPlan.assets.GOLD.allocatedUsd).toBe(50000);
+    expect(highCapPlan.usdcBufferUsd).toBe(50000);
+    expect(highCapPlan.weightsSum).toBeCloseTo(1.0, 5);
+  });
+
+  it("Canonical JSON SHA-256 hash is invariant to object key order", async () => {
+    const a = { b: 2, a: 1, nested: { z: true, y: [3, { k: "v", j: "u" }] } };
+    const b = { nested: { y: [3, { j: "u", k: "v" }], z: true }, a: 1, b: 2 };
+    expect(canonicalizeJson(a)).toBe(canonicalizeJson(b));
+    expect(await sha256Hex(a)).toBe(await sha256Hex(b));
+  });
+
+  it("Gold omits weekend volume signal (null); stocks compute using zero-volume hours included", () => {
+    const plan = evaluateSavingsPlan({
+      depositUsd: 15000,
+      weights: { NVDA: 1 / 3, TSLA: 1 / 3, GOLD: 1 / 3 },
+      maxExitCostPct: 1.0,
+      cgTokensMulti,
+      quotesByMintAndBucket: quotes,
+      ohlcvByPool,
+    });
+    expect(plan.assets.GOLD.weekendSignal).toBeNull();
+    expect(plan.assets.NVDA.weekendSignal).not.toBeNull();
+    expect(plan.assets.TSLA.weekendSignal).not.toBeNull();
+    expect(plan.assets.NVDA.weekendSignal!.totalCandles).toBe(500);
+    expect(plan.assets.TSLA.weekendSignal!.totalCandles).toBe(500);
+    expect(plan.assets.NVDA.weekendSignal!.weekendToWeekdayRatio).toBeGreaterThan(0);
+  });
+});

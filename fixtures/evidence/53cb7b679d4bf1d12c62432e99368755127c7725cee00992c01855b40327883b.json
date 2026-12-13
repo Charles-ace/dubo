@@ -1,0 +1,27 @@
+{
+  "id": "53cb7b679d4bf1d12c62432e99368755127c7725cee00992c01855b40327883b",
+  "sha256": "53cb7b679d4bf1d12c62432e99368755127c7725cee00992c01855b40327883b",
+  "canonicalJson": "{\"allocations\":{\"GOLD\":5000,\"NVDA\":5000,\"TSLA\":5000,\"USDC\":0},\"app\":\"FLITCH\",\"depositUsd\":15000,\"maxExitCostPct\":1,\"mode\":\"normal_split\",\"picks\":{\"GOLD\":\"PAXG\",\"NVDA\":\"NVDAx\",\"TSLA\":\"TSLAx\"},\"timestampUtc\":\"2026-12-13T17:15:15.137Z\"}",
+  "payload": {
+    "app": "FLITCH",
+    "mode": "normal_split",
+    "depositUsd": 15000,
+    "maxExitCostPct": 1,
+    "picks": {
+      "NVDA": "NVDAx",
+      "TSLA": "TSLAx",
+      "GOLD": "PAXG"
+    },
+    "allocations": {
+      "NVDA": 5000,
+      "TSLA": 5000,
+      "GOLD": 5000,
+      "USDC": 0
+    },
+    "timestampUtc": "2026-12-13T17:15:15.137Z"
+  },
+  "txSignature": "5FkPVVt2yLLMcpWPUcVXiCMHbJcTGUDJH1ad1LFJdmk8asTv4ekA1jzVdxwX3Uh651CnbHD6AsCV6EUed41WGn93",
+  "explorerUrl": "https://explorer.solana.com/tx/5FkPVVt2yLLMcpWPUcVXiCMHbJcTGUDJH1ad1LFJdmk8asTv4ekA1jzVdxwX3Uh651CnbHD6AsCV6EUed41WGn93?cluster=devnet",
+  "createdAtUtc": "2026-12-13T17:15:16.213Z",
+  "storageMode": "repo-fixture"
+}

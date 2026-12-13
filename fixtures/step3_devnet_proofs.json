@@ -1,0 +1,90 @@
+{
+  "testUsdcMint": "H4RrhqtrHVJW2BYryG9Te6W1zzKNvUFzHQFyPb1Y6aXL",
+  "verifiedDecimals": {
+    "NVDA": 6,
+    "TSLA": 6,
+    "GOLD": 6,
+    "USDC": 6
+  },
+  "remainingSponsorSol": 4.98713935,
+  "runs": [
+    {
+      "label": "normal_split_15k_1pct_cap",
+      "recipient": "FqyszUk6eyi848wgGZkuk5htTxiiysjSzZHdf4tvHQBM",
+      "signature": "5FkPVVt2yLLMcpWPUcVXiCMHbJcTGUDJH1ad1LFJdmk8asTv4ekA1jzVdxwX3Uh651CnbHD6AsCV6EUed41WGn93",
+      "explorerUrl": "https://explorer.solana.com/tx/5FkPVVt2yLLMcpWPUcVXiCMHbJcTGUDJH1ad1LFJdmk8asTv4ekA1jzVdxwX3Uh651CnbHD6AsCV6EUed41WGn93?cluster=devnet",
+      "instructionCount": 7,
+      "instructions": [
+        {
+          "program": "spl-associated-token-account",
+          "type": "createIdempotent"
+        },
+        {
+          "program": "spl-token",
+          "type": "transferChecked"
+        },
+        {
+          "program": "spl-associated-token-account",
+          "type": "createIdempotent"
+        },
+        {
+          "program": "spl-token",
+          "type": "transferChecked"
+        },
+        {
+          "program": "spl-associated-token-account",
+          "type": "createIdempotent"
+        },
+        {
+          "program": "spl-token",
+          "type": "transferChecked"
+        },
+        {
+          "program": "spl-memo",
+          "type": "raw/memo"
+        }
+      ],
+      "sha256": "53cb7b679d4bf1d12c62432e99368755127c7725cee00992c01855b40327883b",
+      "memoMatches": true
+    },
+    {
+      "label": "cap_overflow_60k_030pct_cap",
+      "recipient": "FCUbE1Yio7tZr2jJLDhKVf7BKBeo51wVsT1Sz8MYfS2Y",
+      "signature": "4Z7psFkL7wurUvsqtYrgm4rdUXa5tMi348U3VckLVw3nTHBhdoUKCv9vFwMxecWEAmb82vHFeYo3qrvAhzFXZbLS",
+      "explorerUrl": "https://explorer.solana.com/tx/4Z7psFkL7wurUvsqtYrgm4rdUXa5tMi348U3VckLVw3nTHBhdoUKCv9vFwMxecWEAmb82vHFeYo3qrvAhzFXZbLS?cluster=devnet",
+      "instructionCount": 7,
+      "instructions": [
+        {
+          "program": "spl-associated-token-account",
+          "type": "createIdempotent"
+        },
+        {
+          "program": "spl-token",
+          "type": "transferChecked"
+        },
+        {
+          "program": "spl-associated-token-account",
+          "type": "createIdempotent"
+        },
+        {
+          "program": "spl-token",
+          "type": "transferChecked"
+        },
+        {
+          "program": "spl-associated-token-account",
+          "type": "createIdempotent"
+        },
+        {
+          "program": "spl-token",
+          "type": "transferChecked"
+        },
+        {
+          "program": "spl-memo",
+          "type": "raw/memo"
+        }
+      ],
+      "sha256": "419b5e551ab6ed1561a6cb00aea7fb1efec8ce264df706c317c1e35bbc8f9128",
+      "memoMatches": true
+    }
+  ]
+}

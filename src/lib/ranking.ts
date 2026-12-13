@@ -675,10 +675,12 @@ export function evaluateSavingsPlan(input: EvaluatePlanInput): SavingsPlanResult
     const freedToUsdcUsd = Number(Math.max(0, targetSliceUsd - allocatedUsd).toFixed(2));
     usdcBufferUsd = Number((usdcBufferUsd + freedToUsdcUsd).toFixed(2));
 
-    // Weekend signal for stock wrappers ONLY; omit (null) for GOLD
+    // Weekend signal for stock wrappers ONLY; omit (null) for GOLD.
+    // Keep visible even if CAPped to $0 by falling back to best eligible wrapper's top pool.
     let weekendSignal: WeekendSignal | null = null;
-    if (asset !== "GOLD" && picked?.topPoolAddress && input.ohlcvByPool) {
-      weekendSignal = computeWeekendSignal(input.ohlcvByPool[picked.topPoolAddress]);
+    const stockPoolAddr = picked?.topPoolAddress ?? best?.topPoolAddress;
+    if (asset !== "GOLD" && stockPoolAddr && input.ohlcvByPool) {
+      weekendSignal = computeWeekendSignal(input.ohlcvByPool[stockPoolAddr]);
     }
 
     assetsResult[asset] = {

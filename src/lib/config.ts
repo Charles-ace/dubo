@@ -1,4 +1,4 @@
-export const APP_NAME = "FLITCH";
+export const APP_NAME = "DUBO";
 
 export const LOCKED_TRACK = "Consumer Apps";
 

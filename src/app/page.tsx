@@ -41,6 +41,16 @@ export default function LandingPage() {
   const tsla20k = plan60k?.assets.TSLA;
   const tsla100k = plan300k?.assets.TSLA;
   const gold20k = plan60k?.assets.GOLD;
+  const gold50k = plan300k
+    ? evaluateSavingsPlan({
+        depositUsd: 150000,
+        weights: { NVDA: 1 / 3, TSLA: 1 / 3, GOLD: 1 / 3 },
+        maxExitCostPct: 1.0,
+        cgTokensMulti: snap!.cgTokensMulti,
+        quotesByMintAndBucket: snap!.quotesByMintAndBucket,
+        ohlcvByPool: snap!.ohlcvByPool,
+      }).assets.GOLD
+    : null;
   const nvdaWeekend = plan60k?.assets.NVDA.weekendSignal;
   const tslaWeekend = plan60k?.assets.TSLA.weekendSignal;
 
@@ -239,9 +249,12 @@ export default function LandingPage() {
             <div className="mt-8 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-base)] p-5 text-xs sm:text-sm text-[var(--text-secondary)] flex flex-wrap items-center justify-between gap-3 tabular-nums">
               <span>
                 <strong className="text-[var(--text-primary)]">Dynamic tier switching:</strong> At $20k TSLA picks{" "}
-                <strong className="text-[var(--text-primary)]">{tsla20k?.pickedSymbol}</strong>, then flips to{" "}
+                <strong className="text-[var(--text-primary)]">{tsla20k?.pickedSymbol}</strong>, then{" "}
+                {tsla20k?.pickedSymbol === tsla100k.pickedSymbol ? "stays with" : "flips to"}{" "}
                 <strong className="text-[var(--text-primary)]">{tsla100k.pickedSymbol}</strong> at $100k; Gold picks{" "}
-                <strong className="text-[var(--text-primary)]">{gold20k.pickedSymbol}</strong> at $20k.
+                <strong className="text-[var(--text-primary)]">{gold20k.pickedSymbol}</strong> at $20k and{" "}
+                {gold20k.pickedSymbol === gold50k?.pickedSymbol ? "stays with" : "shifts to"}{" "}
+                <strong className="text-[var(--text-primary)]">{gold50k?.pickedSymbol ?? gold20k.pickedSymbol}</strong> at $50k.
               </span>
               <Link href="/app" className="text-[var(--accent)] font-medium hover:underline inline-flex items-center gap-1">
                 Try all 8 tiers in Console <ArrowRight className="h-3.5 w-3.5" />

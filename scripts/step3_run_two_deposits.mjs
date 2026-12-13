@@ -18,8 +18,8 @@ import {
   mintTo,
 } from "@solana/spl-token";
 
-const REPO_DIR = "C:\\Users\\akpan\\.gemini\\antigravity\\scratch\\solana-rwa-composer";
-const WALLET_PATH = "C:\\Users\\akpan\\.gemini\\antigravity\\scratch\\flitch-probe\\devnet-wallet.json";
+const REPO_DIR = process.cwd();
+const WALLET_PATH = process.env.SPONSOR_WALLET_PATH || path.resolve(REPO_DIR, "devnet-wallet.json");
 const MEMO_PROGRAM_ID = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
 
 const DEVNET_MINTS = {

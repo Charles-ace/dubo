@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 /* ============================================================
-   DUBO Design System — Petrol & Cool-Neutral Glass Editorial
-   (Enoch208 Clarilot/Reins + Apple-design tactile glass)
+   DUBO Design System — Layout chrome ported from winsznx/skyback
+   & winsznx/routedock (MIT, with author permission), restyled with
+   Apple-like glass & Enoch208 Clarilot/Reins visual inspiration.
    ============================================================ */
 
 :root {

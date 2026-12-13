@@ -6,17 +6,17 @@ import urllib.request
 import urllib.error
 from datetime import datetime, timezone
 
-REPO_DIR = r"C:\Users\akpan\.gemini\antigravity\scratch\solana-rwa-composer"
+REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 FIXTURES_DIR = os.path.join(REPO_DIR, "fixtures")
 os.makedirs(FIXTURES_DIR, exist_ok=True)
 
-# Read key from external flitch-probe/.env or env var (never copy .env into repo, never print key)
-EXT_ENV = r"C:\Users\akpan\.gemini\antigravity\scratch\flitch-probe\.env"
-cg_key = os.environ.get("CG_DEMO_KEY", "").strip() or os.environ.get("COINGECKO_API_KEY", "").strip()
-if not cg_key and os.path.exists(EXT_ENV):
-    with open(EXT_ENV, "r", encoding="utf-8") as f:
+# Read key from environment or repo-local .env (never commit .env, never print key)
+LOCAL_ENV = os.path.join(REPO_DIR, ".env")
+cg_key = os.environ.get("COINGECKO_API_KEY", "").strip()
+if not cg_key and os.path.exists(LOCAL_ENV):
+    with open(LOCAL_ENV, "r", encoding="utf-8") as f:
         for line in f:
-            if line.startswith("CG_DEMO_KEY="):
+            if line.startswith("COINGECKO_API_KEY="):
                 cg_key = line.split("=", 1)[1].strip()
 assert cg_key, "CoinGecko API key missing"
 

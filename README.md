@@ -93,4 +93,11 @@ DUBO's exit-cost rules (`SKIP`, `CAP`, and `DISAGREEMENT`) are **deterministic o
 
 ## Built During the Hackathon
 
-All code, tests, snapshots, and Devnet proofs in this repository were built from scratch during the Long Tail hackathon starting at initial commit `9531e87` (`2026-12-13`).
+All core backend logic, tests, snapshots, and Devnet proofs in this repository were built from scratch during the Long Tail hackathon starting at initial commit `9531e87` (`2026-12-13`).
+
+---
+
+## UI & Open-Source Attribution
+
+- **Adapted visual & layout chrome**: Landing-page and console layout structures (`.s-hero`, `.sky`, `.paper`, `.s-rails`, `.s-dark`, `.detail`, `.buy-card`, `.queue-row`, `.net-chip`) were adapted from MIT-licensed [`@winsznx/routedock`](https://github.com/winsznx/routedock) and [`@winsznx/skyback`](https://github.com/winsznx/skyback) with author permission (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)). Typography pairing and live allocation instrumentation drew visual inspiration from `Enoch208` (`Clarilot` / `Reins`); no code or CSS was copied from `Enoch208`.
+- **Written from scratch (13–15 Dec 2026)**: Live CoinGecko `/rwas/{id}` + `tokens/multi` + 500h `ohlcv/hour` client (`src/lib/coingecko.ts`), Jupiter Swap v2 bucketed read-only client (`src/lib/jupiter.ts`), deterministic exit-cost ranking / `CAP` step-down / `DISAGREEMENT` engine (`src/lib/ranking.ts`), 12 Vitest unit & integration tests (`tests/ranking.test.ts`), Next.js API routes (`src/app/api/*`), atomic 4-mint Solana Devnet settlement (`src/lib/devnet.ts`), browser-to-chain SHA-256 verification, Three.js hero scene (`src/components/LiquidityField3D.tsx`), snapshot fallback, and GitHub Actions Standing Order workflow.

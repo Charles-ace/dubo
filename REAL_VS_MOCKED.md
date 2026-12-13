@@ -12,6 +12,7 @@ Every component in DUBO is classified below so judges and users know exactly wha
 | Devnet settlement (`POST /api/deposit`) | **REAL Devnet tx / MOCKED funds** | Server-side sponsor wallet (`EjvBstHpyYuafj1CfWztrVFCbbhhhKDyaqqNjWx3YzLT`) executes 1 atomic Solana Devnet transaction (`createAssociatedTokenAccountIdempotentInstruction` + `transferChecked` + `SPL Memo` with SHA-256 hex digest) for a zero-SOL recipient. |
 | Browser-to-chain receipt verification (`GET /api/verify?tx=...`) | **REAL (Devnet RPC)** | Client recomputes `SHA-256(canonicalJson)` via `crypto.subtle.digest` and compares it against the live Devnet `getParsedTransaction` SPL Memo. |
 | Automated Standing Order (`0 */6 * * *`) | **MOCKED (Accelerated clock)** | GitHub Actions runs 1 simulated "month" every 6 hours (labeled `MOCKED_ACCELERATED_6H` in `data/decision-log.json` and the UI). |
+| UI & layout chrome (`@winsznx/routedock`, `@winsznx/skyback`) vs. core engine | **ADAPTED UI / ORIGINAL CORE** | Layout chrome & CSS structure adapted from MIT-licensed `@winsznx/routedock` & `@winsznx/skyback` with author permission (see `THIRD_PARTY_NOTICES.md`); `Enoch208` (`Clarilot`/`Reins`) was visual inspiration only. Core CoinGecko/Jupiter clients, ranking/CAP/DISAGREEMENT engine, 12 tests, API routes, 4-mint Devnet settlement, SHA-256 verification, Three.js hero, snapshot fallback, and GitHub Actions workflow were written from scratch (13–15 Dec 2026). |
 
 ## Important Operational & Audit Notes
 1. **Immutable Step 3 Run 2 (`419b5e55...json`) & Legacy Codename:**

@@ -3,15 +3,21 @@ import path from "node:path";
 import { Connection, Keypair, PublicKey } from "@solana/web3.js";
 import { createMint, getMint, getOrCreateAssociatedTokenAccount, mintTo } from "@solana/spl-token";
 
-const WALLET_PATH = "C:\\Users\\akpan\\.gemini\\antigravity\\scratch\\flitch-probe\\devnet-wallet.json";
+import bs58 from "bs58";
+
+const WALLET_PATH = process.env.SPONSOR_WALLET_PATH || path.resolve(process.cwd(), "devnet-wallet.json");
 const EXISTING = {
   NVDA: "ABU2R6yNJZAiMbNWfcxDa8bHsuRLqs5zjh78H6fGFM8R",
   TSLA: "HHbb9TPQwnA4UzV63w3jAiUCMZjErDiP6GojsSLrS2mV",
   GOLD: "B2ULUPg2wUUfQqnekvYDjpzaUjcJrHnhZraENKgaaqiQ",
 };
 
-const raw = JSON.parse(fs.readFileSync(WALLET_PATH, "utf8"));
-const sponsorKp = Keypair.fromSecretKey(Uint8Array.from(raw));
+const secretEnv = (process.env.SPONSOR_WALLET_SECRET || "").trim();
+const sponsorKp = secretEnv
+  ? secretEnv.startsWith("[")
+    ? Keypair.fromSecretKey(Uint8Array.from(JSON.parse(secretEnv)))
+    : Keypair.fromSecretKey(bs58.decode(secretEnv))
+  : Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(WALLET_PATH, "utf8"))));
 const conn = new Connection("https://api.devnet.solana.com", "confirmed");
 
 for (const [k, addr] of Object.entries(EXISTING)) {

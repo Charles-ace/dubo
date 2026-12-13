@@ -5,7 +5,7 @@ import urllib.request
 import urllib.error
 from datetime import datetime, timezone
 
-REPO_DIR = r"C:\Users\akpan\.gemini\antigravity\scratch\solana-rwa-composer"
+REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 FIXTURES_DIR = os.path.join(REPO_DIR, "fixtures")
 USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 

@@ -5,8 +5,9 @@ import { fetchJupiterV2OrderQuote } from "@/lib/jupiter";
 import { loadLatestSnapshot, MarketSnapshot } from "@/lib/snapshot-store";
 
 let lastRefreshMs = 0;
+let lastAttemptMs = 0;
 let liveCache: MarketSnapshot | null = null;
-const REFRESH_COOLDOWN_MS = 120_000;
+const REFRESH_COOLDOWN_MS = 60_000;
 
 function snapshotDateLabel(snap: MarketSnapshot): string {
   return snap.serverDate ?? snap.finishedUtc;
@@ -46,12 +47,27 @@ export async function GET(req: NextRequest) {
         mode: "live",
         liveUnavailable: false,
         cached: true,
+        cooldown: true,
         banner: null,
         snapshot: liveCache,
       },
       { status: 200 }
     );
   }
+
+  if (now - lastAttemptMs < REFRESH_COOLDOWN_MS && committed) {
+    return NextResponse.json(
+      {
+        mode: "snapshot",
+        liveUnavailable: true,
+        cooldown: true,
+        banner: `Showing a snapshot from ${snapshotDateLabel(committed)}. Live refresh cooldown active.`,
+        snapshot: committed,
+      },
+      { status: 200 }
+    );
+  }
+  lastAttemptMs = now;
 
   try {
     const { wrappers, liveResolvedCount, fixtureFallbackCount } = await resolveSolanaWrappers();

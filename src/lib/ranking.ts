@@ -661,14 +661,19 @@ export function evaluateSavingsPlan(input: EvaluatePlanInput): SavingsPlanResult
         }
       }
 
+      const impactNote =
+        (best.shortfallVsCgPct ?? 0) <= 0 && (best.routerImpactPct ?? 0) > maxExitCostPct
+          ? `routing price impact (${best.routerImpactPct?.toFixed(3)}%) exceeded ${maxExitCostPct.toFixed(2)}% cap despite a payout at or above CoinGecko's reference price`
+          : `$${bucketUsd} effective exit cost ${best.effectiveExitCostPct?.toFixed(3)}% exceeded ${maxExitCostPct.toFixed(2)}% cap`;
+
       verdict = "CAP";
       allocatedUsd = cappedBucket;
       if (cappedWinner) {
         picked = cappedWinner;
-        reason = `Capped ${asset} from $${targetSliceUsd} to $${cappedBucket} (${cappedWinner.symbol}) because $${bucketUsd} effective exit cost ${best.effectiveExitCostPct?.toFixed(3)}% exceeded ${maxExitCostPct.toFixed(2)}% cap; overflow routed to USDC buffer.`;
+        reason = `Capped ${asset} from $${targetSliceUsd} to $${cappedBucket} (${cappedWinner.symbol}) because ${impactNote}; overflow routed to USDC buffer.`;
       } else {
         picked = null;
-        reason = `Capped ${asset} from $${targetSliceUsd} to $0 because even smallest quoted bucket exceeded ${maxExitCostPct.toFixed(2)}% cap; full slice routed to USDC buffer.`;
+        reason = `Capped ${asset} from $${targetSliceUsd} to $0 because even smallest quoted bucket exceeded ${maxExitCostPct.toFixed(2)}% cap (${impactNote}); full slice routed to USDC buffer.`;
       }
     }
 

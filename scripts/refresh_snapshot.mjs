@@ -6,17 +6,18 @@ const require = createRequire(import.meta.url);
 const esbuild = require("esbuild");
 
 const REPO_DIR = process.cwd();
-const EXT_ENV = "C:\\Users\\akpan\\.gemini\\antigravity\\scratch\\flitch-probe\\.env";
 
-if (!process.env.COINGECKO_API_KEY && fs.existsSync(EXT_ENV)) {
-  for (const line of fs.readFileSync(EXT_ENV, "utf8").split(/\r?\n/)) {
-    const idx = line.indexOf("=");
-    if (idx > 0) {
-      const k = line.slice(0, idx).trim();
-      const v = line.slice(idx + 1).trim();
-      if (k === "CG_DEMO_KEY" && !process.env.COINGECKO_API_KEY) process.env.COINGECKO_API_KEY = v;
-      if ((k === "COINGECKO_API_KEY" || k === "COINGECKO_BASE_URL" || k === "COINGECKO_KEY_HEADER") && !process.env[k]) {
-        process.env[k] = v;
+for (const envFile of [".env.local", ".env"]) {
+  const envPath = path.resolve(REPO_DIR, envFile);
+  if (fs.existsSync(envPath)) {
+    for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const idx = trimmed.indexOf("=");
+      if (idx > 0) {
+        const k = trimmed.slice(0, idx).trim();
+        const v = trimmed.slice(idx + 1).trim();
+        if (!process.env[k]) process.env[k] = v;
       }
     }
   }

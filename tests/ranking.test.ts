@@ -279,37 +279,40 @@ describe("Step 2 Deterministic Ranking Engine & Guards", () => {
     process.env.COINGECKO_KEY_HEADER = "x-cg-pro-api-key";
     process.env.SNAPSHOT_ONLY = "false";
 
-    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
-      const url = typeof input === "string" ? input : input.toString();
-      if (url.includes("api.jup.ag")) {
-        throw new Error("Simulated Jupiter network outage");
-      }
-      if (url.includes("/rwas/")) {
-        return new Response(JSON.stringify({ tokens: [] }), { status: 200, headers: { "Content-Type": "application/json" } });
-      }
-      return new Response(JSON.stringify(cgTokensMulti), {
-        status: 200,
-        headers: { "Content-Type": "application/json", Date: "Sun, 13 Dec 2026 20:59:00 GMT" },
+    try {
+      vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+        const url = typeof input === "string" ? input : input.toString();
+        if (url.includes("api.jup.ag")) {
+          throw new Error("Simulated Jupiter network outage");
+        }
+        if (url.includes("/rwas/")) {
+          return new Response(JSON.stringify({ tokens: [] }), { status: 200, headers: { "Content-Type": "application/json" } });
+        }
+        return new Response(JSON.stringify(cgTokensMulti), {
+          status: 200,
+          headers: { "Content-Type": "application/json", Date: "Sun, 13 Dec 2026 20:59:00 GMT" },
+        });
       });
-    });
 
-    const req = new NextRequest("http://127.0.0.1:3000/api/snapshot?refresh=1");
-    const resp = await getSnapshotRoute(req);
-    const body = (await resp.json()) as {
-      mode: string;
-      liveUnavailable: boolean;
-      banner: string;
-      snapshot: { serverDate: string };
-    };
-    expect(resp.status).toBe(200);
-    expect(body.mode).toBe("snapshot");
-    expect(body.liveUnavailable).toBe(true);
-    expect(body.snapshot.serverDate).toBe("Sun, 13 Dec 2026 20:11:49 GMT");
-    expect(body.banner).toContain("Showing a snapshot from Sun, 13 Dec 2026 20:11:49 GMT. Live data unavailable.");
-
-    delete process.env.COINGECKO_API_KEY;
-    delete process.env.COINGECKO_BASE_URL;
-    delete process.env.COINGECKO_KEY_HEADER;
-    delete process.env.SNAPSHOT_ONLY;
+      const req = new NextRequest("http://127.0.0.1:3000/api/snapshot?refresh=1");
+      const resp = await getSnapshotRoute(req);
+      const body = (await resp.json()) as {
+        mode: string;
+        liveUnavailable: boolean;
+        banner: string;
+        snapshot: { serverDate: string };
+      };
+      expect(resp.status).toBe(200);
+      expect(body.mode).toBe("snapshot");
+      expect(body.liveUnavailable).toBe(true);
+      expect(body.snapshot.serverDate).toBe("Sun, 13 Dec 2026 20:11:49 GMT");
+      expect(body.banner).toContain("Showing a snapshot from Sun, 13 Dec 2026 20:11:49 GMT. Live data unavailable.");
+    } finally {
+      vi.restoreAllMocks();
+      delete process.env.COINGECKO_API_KEY;
+      delete process.env.COINGECKO_BASE_URL;
+      delete process.env.COINGECKO_KEY_HEADER;
+      delete process.env.SNAPSHOT_ONLY;
+    }
   });
 });

@@ -5,7 +5,7 @@ export function PublicFooter() {
     <footer className="frame">
       <div className="footer">
         <span>
-          {APP_NAME} · Exit-cost checks are deterministic off-chain rules anchored via a Solana Devnet SHA-256 Memo.
+          {APP_NAME} — Exit-cost checks are deterministic off-chain rules anchored via a Solana Devnet SHA-256 Memo.
         </span>
         <nav aria-label="Footer">
           <a

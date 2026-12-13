@@ -21,14 +21,14 @@ import { evaluateSavingsPlan, SavingsPlanResult } from "@/lib/ranking";
 import type { DecisionLogEntry, MarketSnapshot } from "@/lib/snapshot-store";
 
 const PRESET_DEPOSITS = [
-  { usd: 1500, sliceLabel: "$500/slice" },
-  { usd: 3000, sliceLabel: "$1k/slice" },
-  { usd: 7500, sliceLabel: "$2.5k/slice" },
-  { usd: 15000, sliceLabel: "$5k/slice" },
-  { usd: 30000, sliceLabel: "$10k/slice" },
-  { usd: 60000, sliceLabel: "$20k/slice" },
-  { usd: 150000, sliceLabel: "$50k/slice" },
-  { usd: 300000, sliceLabel: "$100k/slice" },
+  { usd: 1500, group: "Monthly saver", sliceLabel: "$500/slice" },
+  { usd: 3000, group: "Monthly saver", sliceLabel: "$1k/slice" },
+  { usd: 7500, group: "Monthly saver", sliceLabel: "$2.5k/slice" },
+  { usd: 15000, group: "Monthly saver", sliceLabel: "$5k/slice" },
+  { usd: 30000, group: "Stress test", sliceLabel: "$10k/slice" },
+  { usd: 60000, group: "Stress test", sliceLabel: "$20k/slice" },
+  { usd: 150000, group: "Stress test", sliceLabel: "$50k/slice" },
+  { usd: 300000, group: "Stress test", sliceLabel: "$100k/slice" },
 ] as const;
 
 interface DepositResponse {
@@ -62,7 +62,7 @@ export default function SavingsComposer() {
   const [refreshing, setRefreshing] = useState(false);
   const [snapError, setSnapError] = useState<string | null>(null);
 
-  const [depositUsd, setDepositUsd] = useState<number>(60000);
+  const [depositUsd, setDepositUsd] = useState<number>(15000);
   const [rawWeights, setRawWeights] = useState<Record<AssetClass, number>>({
     NVDA: 33.34,
     TSLA: 33.33,
@@ -198,6 +198,9 @@ export default function SavingsComposer() {
         }),
       });
       const data = (await resp.json()) as DepositResponse;
+      if (resp.status === 429) {
+        throw new Error(data.error ? `${data.error} Wait ~60 seconds and retry.` : "Rate limited — wait ~60 seconds and retry.");
+      }
       if (!resp.ok) {
         throw new Error(data.error || `Deposit failed (HTTP ${resp.status})`);
       }
@@ -208,6 +211,16 @@ export default function SavingsComposer() {
     } finally {
       setDepositing(false);
     }
+  }
+
+  function handleDownloadJson(canonicalJson: string, sha256: string) {
+    const blob = new Blob([canonicalJson], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `dubo-evidence-${sha256.slice(0, 12)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   async function handleVerifyHash(key: string, txSignature: string, canonicalJsonOrSha?: string, expectedSha?: string) {
@@ -354,22 +367,30 @@ export default function SavingsComposer() {
                 onChange={(e) => setDepositUsd(PRESET_DEPOSITS[Number(e.target.value)].usd)}
                 style={{ width: "100%", accentColor: "var(--accent)" }}
               />
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, paddingTop: 4 }}>
-                {PRESET_DEPOSITS.map((preset) => {
-                  const active = depositUsd === preset.usd;
-                  const labelTag = presetTags[preset.usd] ?? preset.sliceLabel;
-                  return (
-                    <button
-                      key={preset.usd}
-                      type="button"
-                      onClick={() => setDepositUsd(preset.usd)}
-                      className={`tag ${active ? "tag-ink" : ""}`}
-                      style={{ cursor: "pointer", height: 30, padding: "0 12px" }}
-                    >
-                      ${preset.usd.toLocaleString("en-US")} ({labelTag})
-                    </button>
-                  );
-                })}
+              <div style={{ display: "flex", flexDirection: "column", gap: 8, paddingTop: 4 }}>
+                {(["Monthly saver", "Stress test"] as const).map((group) => (
+                  <div key={group} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
+                    <span className="t-label muted" style={{ minWidth: 92 }}>{group}:</span>
+                    {PRESET_DEPOSITS.filter((p) => p.group === group).map((preset) => {
+                      const active = depositUsd === preset.usd;
+                      const labelTag = presetTags[preset.usd] ?? preset.sliceLabel;
+                      return (
+                        <button
+                          key={preset.usd}
+                          type="button"
+                          onClick={() => setDepositUsd(preset.usd)}
+                          className={`tag ${active ? "tag-ink" : ""}`}
+                          style={{ cursor: "pointer", height: 28, padding: "0 10px" }}
+                        >
+                          ${preset.usd.toLocaleString("en-US")} ({labelTag})
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+                <p className="t-label muted" style={{ marginTop: 2 }}>
+                  Tip: Try the Stress test tiers labeled &quot;Winner flip&quot; or lower the Max exit cost cap to watch overflow move to USDC.
+                </p>
               </div>
             </div>
 
@@ -490,11 +511,11 @@ export default function SavingsComposer() {
                     <thead>
                       <tr>
                         <th>Wrapper</th>
-                        <th>Paired USDC</th>
+                        <th>Direct USDC pool</th>
                         <th>Top Pool / DEX</th>
-                        <th>Jupiter v2 Out</th>
-                        <th>Effective Exit Cost</th>
-                        <th>Verdict / Reason</th>
+                        <th>Quoted payout</th>
+                        <th>Exit cost</th>
+                        <th>Decision</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -512,7 +533,7 @@ export default function SavingsComposer() {
                                 </span>
                               )}
                             </td>
-                            <td data-label="Paired USDC">
+                            <td data-label="Direct USDC pool">
                               {c.pairedUsdcReserveUsd > 0
                                 ? `$${c.pairedUsdcReserveUsd.toLocaleString("en-US")}`
                                 : c.nonUsdcTopPool
@@ -522,10 +543,13 @@ export default function SavingsComposer() {
                             <td data-label="Top Pool / DEX" className="secondary">
                               {c.topPoolDex ? `${c.topPoolDex} (${c.topPoolName ?? ""})` : "—"}
                             </td>
-                            <td data-label="Jupiter v2 Out" style={{ fontWeight: 600 }}>
+                            <td data-label="Quoted payout" style={{ fontWeight: 600 }}>
                               {c.outUsd !== null ? `$${c.outUsd.toLocaleString("en-US", { minimumFractionDigits: 2 })}` : "—"}
+                              {c.router && (
+                                <div className="t-label muted" style={{ fontWeight: 400 }}>{c.router}</div>
+                              )}
                             </td>
-                            <td data-label="Effective Exit Cost">
+                            <td data-label="Exit cost">
                               {c.effectiveExitCostPct !== null ? (
                                 <div>
                                   <div style={{ fontWeight: 600 }}>{c.effectiveExitCostPct.toFixed(3)}%</div>
@@ -537,7 +561,7 @@ export default function SavingsComposer() {
                                 "—"
                               )}
                             </td>
-                            <td data-label="Verdict / Reason">
+                            <td data-label="Decision">
                               {isPick ? (
                                 <span style={{ color: "var(--success)", fontWeight: 600 }}>
                                   {dec.verdict === "CAP" ? "Capped & Picked" : "Picked (highest payout)"}
@@ -654,7 +678,7 @@ export default function SavingsComposer() {
 
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <label htmlFor="recipient-input" className="t-label secondary">
-                Optional Devnet recipient (blank = ephemeral 0-SOL address)
+                Optional Devnet recipient (leave blank to create a throwaway zero-SOL Devnet address)
               </label>
               <input
                 id="recipient-input"
@@ -670,7 +694,7 @@ export default function SavingsComposer() {
                 disabled={depositing}
                 className="btn btn-primary btn-block btn-lg"
               >
-                {depositing ? "Settling on Devnet..." : "Run this month's deposit"}
+                {depositing ? "Confirming on Solana Devnet..." : "Run this month's deposit"}
               </button>
               <p className="netline">MOCKED · Devnet test tokens. No wallet needed.</p>
             </div>
@@ -706,15 +730,14 @@ export default function SavingsComposer() {
                   >
                     Verify hash
                   </button>
-                  <a
-                    href={`/api/evidence/${depositResult.sha256}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadJson(depositResult.canonicalJson, depositResult.sha256)}
                     className="btn btn-secondary"
                     style={{ minHeight: 34, padding: "0 12px", fontSize: 12 }}
                   >
-                    /api/evidence
-                  </a>
+                    Download JSON
+                  </button>
                   <button
                     type="button"
                     onClick={() => setShowCanonical((s) => !s)}

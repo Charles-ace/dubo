@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { LiquidityField3D } from "@/components/LiquidityField3D";
 import { APP_NAME } from "@/lib/config";
+import { loadEvidence } from "@/lib/evidence-store";
 import { evaluateSavingsPlan } from "@/lib/ranking";
 import { loadDecisionLog, loadLatestSnapshot } from "@/lib/snapshot-store";
 
@@ -10,6 +12,8 @@ export default function LandingPage() {
   const snap = loadLatestSnapshot();
   const log = loadDecisionLog();
   const rehearsal1 = log.find((e) => e.kind === "rehearsal-devnet" && e.txSignature);
+  const rehearsal1Evidence = rehearsal1?.sha256 ? loadEvidence(rehearsal1.sha256) : null;
+  const r1Allocs = (rehearsal1Evidence?.payload as { allocations?: Record<string, number> } | undefined)?.allocations ?? rehearsal1?.allocations;
 
   const plan60k = snap
     ? evaluateSavingsPlan({
@@ -75,6 +79,9 @@ export default function LandingPage() {
         </div>
 
         <div className="sky">
+          <div className="sky-canvas">
+            <LiquidityField3D />
+          </div>
           <div className="sky-reading">
             <span className="t-label secondary">Live monthly split preview</span>
             <span className="giant tabular-nums">$60k</span>
@@ -135,9 +142,9 @@ export default function LandingPage() {
         <div className="rails-wide">
           <div className="proof-rails">
             {[
-              { label: "NVDA test slice", amount: "$5,000.00 (MOCKED Devnet)" },
-              { label: "TSLA test slice", amount: "$5,000.00 (MOCKED Devnet)" },
-              { label: "GOLD test slice", amount: "$5,000.00 (MOCKED Devnet)" },
+              { label: "NVDA test slice", amount: `$${(r1Allocs?.NVDA ?? 0).toLocaleString("en-US")} (MOCKED Devnet)` },
+              { label: "TSLA test slice", amount: `$${(r1Allocs?.TSLA ?? 0).toLocaleString("en-US")} (MOCKED Devnet)` },
+              { label: "GOLD test slice", amount: `$${(r1Allocs?.GOLD ?? 0).toLocaleString("en-US")} (MOCKED Devnet)` },
               {
                 label: "SHA-256 Evidence Memo",
                 amount: rehearsal1?.sha256 ? `${rehearsal1.sha256.slice(0, 16)}… anchored` : "Anchored on Devnet",

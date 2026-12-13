@@ -6,7 +6,6 @@ import {
   PublicKey,
   Transaction,
   TransactionInstruction,
-  sendAndConfirmTransaction,
 } from "@solana/web3.js";
 import {
   createAssociatedTokenAccountIdempotentInstruction,
@@ -171,7 +170,27 @@ export async function settleDevnetComposition(
     })
   );
 
-  const txSignature = await sendAndConfirmTransaction(conn, tx, [sponsorKp]);
+  const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
+  tx.recentBlockhash = blockhash;
+  tx.feePayer = sponsorKp.publicKey;
+  tx.sign(sponsorKp);
+
+  const txSignature = await conn.sendRawTransaction(tx.serialize(), { skipPreflight: false });
+  // Poll via HTTP instead of WebSocket signatureSubscribe so Vercel serverless / Next.js never stalls
+  const deadline = Date.now() + 25_000;
+  while (Date.now() < deadline) {
+    const st = await conn.getSignatureStatuses([txSignature]);
+    const val = st.value[0];
+    if (val?.err) {
+      throw new Error(`Devnet transaction failed: ${JSON.stringify(val.err)}`);
+    }
+    if (val?.confirmationStatus === "confirmed" || val?.confirmationStatus === "finalized") {
+      break;
+    }
+    const bh = await conn.getBlockHeight("confirmed");
+    if (bh > lastValidBlockHeight) break;
+    await new Promise((r) => setTimeout(r, 800));
+  }
   const remainingSponsorSol = (await conn.getBalance(sponsorKp.publicKey)) / LAMPORTS_PER_SOL;
 
   return {

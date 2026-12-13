@@ -64,7 +64,88 @@ body {
 .frame { width: 100%; max-width: 1200px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
 @media (max-width: 600px) { .frame { padding-left: 16px; padding-right: 16px; } }
 
+.t-h1 { font-size: 44px; line-height: 48px; letter-spacing: -0.032em; font-weight: 600; }
+.t-h2 { font-size: 32px; line-height: 36px; letter-spacing: -0.03em; font-weight: 600; }
+.t-h3 { font-size: 20px; line-height: 26px; letter-spacing: -0.015em; font-weight: 600; }
 .t-lead { font-size: 17px; line-height: 26px; }
+.t-body { font-size: 15px; line-height: 23px; }
+.t-small { font-size: 14px; line-height: 20px; }
+.t-label { font-size: 12px; line-height: 16px; letter-spacing: 0.01em; font-weight: 500; }
+@media (max-width: 600px) { .t-h1 { font-size: 34px; line-height: 38px; } .t-h2 { font-size: 26px; line-height: 30px; } }
+
+/* ---------- skyback topbar, footer & net-chip ---------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+.topbar nav { display: flex; align-items: center; gap: 4px; }
+.topbar nav a { padding: 8px 12px; border-radius: 999px; font-size: 14px; color: var(--ink-secondary); transition: color var(--t-state) var(--ease), background var(--t-state) var(--ease); }
+.topbar nav a:hover { color: var(--ink); background: var(--surface-muted); }
+.topbar nav a[aria-current="page"] { color: var(--ink); font-weight: 600; background: var(--surface-muted); }
+@media (max-width: 760px) { .topbar nav .hide-sm { display: none; } }
+
+.footer { border-top: 1px solid var(--border); margin-top: 72px; padding: 32px 0 48px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; font-size: 13px; color: var(--ink-muted); }
+.footer nav { display: flex; flex-wrap: wrap; gap: 20px; }
+.footer a:hover { color: var(--ink); }
+
+.net-chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 10px; border-radius: 999px; background: var(--surface-muted); font-size: 13px; color: var(--ink-secondary); }
+.net-chip .dot { width: 8px; height: 8px; border-radius: 2px; background: var(--success); }
+.net-chip .dot.wait { background: var(--warning); }
+
+/* ---------- skyback cards, tags, banners, tables, detail & queue-row ---------- */
+.card { background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); border: 1px solid var(--border); }
+.panel { background: var(--surface); border-radius: var(--radius-panel); border: 1px solid var(--border); }
+.inset { background: var(--surface-muted); border-radius: var(--radius-panel); }
+.buy-card { padding: 28px; }
+.buy-card .row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.buy-card .item { padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+.buy-card .lines { padding: 14px 0 20px; display: grid; gap: 10px; }
+
+.workspace-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 32px; align-items: start; }
+.inspector { position: sticky; top: 24px; }
+@media (max-width: 1120px) { .detail { grid-template-columns: 1fr; } .inspector { position: static; } }
+
+.tag {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px;
+  border-radius: 999px; font-size: 12px; font-weight: 500; letter-spacing: 0.01em; white-space: nowrap;
+  background: var(--surface-muted); color: var(--ink-secondary);
+}
+.tag-success { background: var(--success-soft); color: #0e7a54; }
+.tag-warning { background: var(--warning-soft); color: #8f600a; }
+.tag-danger { background: var(--danger-soft); color: #b42626; }
+.tag-ink { background: var(--brand); color: #fff; }
+
+.banner { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 20px; }
+.banner-warning { background: var(--warning-soft); color: #7a5208; }
+.banner-danger { background: var(--danger-soft); color: #9c1f1f; }
+.banner-success { background: var(--success-soft); color: #0e7a54; }
+
+.input {
+  min-height: 44px; width: 100%; padding: 10px 12px; border-radius: var(--radius-control);
+  border: 1px solid var(--border-strong); background: var(--surface); font-size: 14px;
+}
+.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18); }
+
+.table { width: 100%; font-size: 14px; border-collapse: collapse; }
+.table th { text-align: left; font-weight: 500; font-size: 12px; letter-spacing: 0.01em; color: var(--ink-secondary); background: var(--surface-muted); padding: 10px 12px; }
+.table th:first-child { border-radius: 10px 0 0 10px; }
+.table th:last-child { border-radius: 0 10px 10px 0; }
+.table td { padding: 14px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.table tr:hover td { background: #fafbfc; }
+@media (max-width: 760px) {
+  .table.stack thead { display: none; }
+  .table.stack tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .table.stack td { display: flex; justify-content: space-between; gap: 16px; border: 0; padding: 4px 0; text-align: right; }
+  .table.stack td::before { content: attr(data-label); color: var(--ink-secondary); font-size: 13px; text-align: left; }
+}
+
+.queue-row { display: grid; grid-template-columns: 185px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 4px; border-bottom: 1px solid var(--border); }
+.queue-row:first-child { border-top: 1px solid var(--border); }
+.queue-row:hover { background: #fafbfc; }
+@media (max-width: 760px) {
+  .queue-row { grid-template-columns: 1fr; gap: 8px; }
+}
+
+.skeleton-bar { display: inline-block; height: 12px; border-radius: 6px; background: var(--surface-strong); animation: pulse 1.4s var(--ease) infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 .t-small { font-size: 14px; line-height: 20px; }
 .t-label { font-size: 12px; line-height: 16px; letter-spacing: 0.01em; font-weight: 500; }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }

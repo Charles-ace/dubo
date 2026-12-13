@@ -75,11 +75,18 @@ html, body {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Arial, sans-serif;
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Arial, sans-serif;
   font-size: 15px;
   line-height: 23px;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+.serif-accent {
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
 }
 
 .frame { width: 100%; max-width: 1200px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
@@ -284,7 +291,72 @@ button.tag:active { transform: scale(0.97); }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 .t-small { font-size: 14px; line-height: 20px; }
 .t-label { font-size: 12px; line-height: 16px; letter-spacing: 0.01em; font-weight: 500; }
-.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+/* ---------- Custom Apple-style precision range sliders ---------- */
+.apple-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.1);
+  outline: none;
+  cursor: pointer;
+  transition: background var(--t-state) var(--ease);
+}
+.apple-range:hover {
+  background: rgba(15, 23, 42, 0.15);
+}
+.apple-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid rgba(15, 23, 42, 0.16);
+  box-shadow: 0 2px 6px rgba(11, 15, 23, 0.16), inset 0 1px 0 #ffffff;
+  transition: transform 110ms ease-out, border-color 140ms ease-out, box-shadow 140ms ease-out;
+}
+.apple-range::-webkit-slider-thumb:hover {
+  transform: scale(1.08);
+  border-color: var(--accent);
+}
+.apple-range::-webkit-slider-thumb:active {
+  transform: scale(0.95);
+  box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.18), 0 2px 6px rgba(11, 15, 23, 0.16);
+}
+.apple-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid rgba(15, 23, 42, 0.16);
+  box-shadow: 0 2px 6px rgba(11, 15, 23, 0.16);
+}
+
+/* ---------- Live Enoch-style allocation & USDC overflow bar ---------- */
+.split-bar {
+  display: flex;
+  height: 10px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  gap: 2px;
+  padding: 1px;
+}
+.split-seg {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 260ms var(--ease);
+}
+.split-nvda { background: #059669; }
+.split-tsla { background: #0f766e; }
+.split-gold { background: #d97706; }
+.split-usdc { background: #64748b; }
 .tabular-nums { font-variant-numeric: tabular-nums; }
 .muted { color: var(--ink-muted); }
 .secondary { color: var(--ink-secondary); }

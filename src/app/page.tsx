@@ -61,7 +61,8 @@ export default function LandingPage() {
             {APP_NAME} · Monthly savings protection on Solana
           </span>
           <h1 id="s1" className="claim">
-            Same asset, wildly different exit cost. The agent picks the version you can actually sell.
+            Same asset, wildly different exit cost. The agent picks the version you can{" "}
+            <span className="serif-accent">actually sell.</span>
           </h1>
           <p className="t-lead secondary">
             Deposit USDC once a month across tokenized Nvidia, Tesla, and gold. Before any split runs,{" "}

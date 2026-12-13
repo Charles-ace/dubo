@@ -360,12 +360,12 @@ export default function SavingsComposer() {
               <input
                 id="deposit-slider"
                 type="range"
+                className="apple-range"
                 min={0}
                 max={PRESET_DEPOSITS.length - 1}
                 step={1}
                 value={Math.max(0, PRESET_DEPOSITS.findIndex((p) => p.usd === depositUsd))}
                 onChange={(e) => setDepositUsd(PRESET_DEPOSITS[Number(e.target.value)].usd)}
-                style={{ width: "100%", accentColor: "var(--accent)" }}
               />
               <div style={{ display: "flex", flexDirection: "column", gap: 8, paddingTop: 4 }}>
                 {(["Monthly saver", "Stress test"] as const).map((group) => (
@@ -413,11 +413,11 @@ export default function SavingsComposer() {
                       <input
                         aria-label={`${asset} weight`}
                         type="range"
+                        className="apple-range"
                         min={0}
                         max={100}
                         value={rawWeights[asset]}
                         onChange={(e) => setRawWeights((prev) => ({ ...prev, [asset]: Number(e.target.value) }))}
-                        style={{ width: "100%", accentColor: "var(--accent)" }}
                       />
                     </div>
                   );
@@ -432,12 +432,12 @@ export default function SavingsComposer() {
                 <input
                   id="cap-slider"
                   type="range"
+                  className="apple-range"
                   min={MIN_MAX_EXIT_COST_PCT}
                   max={MAX_MAX_EXIT_COST_PCT}
                   step={0.05}
                   value={maxExitCostPct}
                   onChange={(e) => setMaxExitCostPct(Number(e.target.value))}
-                  style={{ width: "100%", accentColor: "var(--accent)" }}
                 />
                 <div style={{ display: "flex", gap: 8 }}>
                   {[0.3, 1.0, 2.0].map((v) => (
@@ -455,6 +455,30 @@ export default function SavingsComposer() {
                 <p className="t-small muted">
                   Slices above this cap step down to a safer tier; overflow routes strictly to USDC.
                 </p>
+              </div>
+            </div>
+
+            {/* Live Enoch-style allocation & USDC overflow bar */}
+            <div style={{ marginTop: 22, paddingTop: 18, borderTop: "1px solid var(--border)", display: "flex", flexDirection: "column", gap: 10 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }} className="t-label secondary tabular-nums">
+                <span>Live allocation mix</span>
+                <span>
+                  NVDA ${plan.assets.NVDA.allocatedUsd.toLocaleString("en-US")} · TSLA ${plan.assets.TSLA.allocatedUsd.toLocaleString("en-US")} · GOLD ${plan.assets.GOLD.allocatedUsd.toLocaleString("en-US")} · USDC buffer ${plan.usdcBufferUsd.toLocaleString("en-US")}
+                </span>
+              </div>
+              <div className="split-bar" role="img" aria-label="Live allocation split bar">
+                {plan.assets.NVDA.allocatedUsd > 0 && (
+                  <div className="split-seg split-nvda" style={{ width: `${(plan.assets.NVDA.allocatedUsd / depositUsd) * 100}%` }} />
+                )}
+                {plan.assets.TSLA.allocatedUsd > 0 && (
+                  <div className="split-seg split-tsla" style={{ width: `${(plan.assets.TSLA.allocatedUsd / depositUsd) * 100}%` }} />
+                )}
+                {plan.assets.GOLD.allocatedUsd > 0 && (
+                  <div className="split-seg split-gold" style={{ width: `${(plan.assets.GOLD.allocatedUsd / depositUsd) * 100}%` }} />
+                )}
+                {plan.usdcBufferUsd > 0 && (
+                  <div className="split-seg split-usdc" style={{ width: `${(plan.usdcBufferUsd / depositUsd) * 100}%` }} />
+                )}
               </div>
             </div>
           </section>

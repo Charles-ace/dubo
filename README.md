@@ -1,8 +1,8 @@
 # DUBO — Liquidity-Safe Monthly Savings on Solana
 
 **Track:** Consumer Apps (Long Tail: A CoinGecko API Hackathon on Solana)  
-**Live App:** `<LIVE_VERCEL_URL_PLACEHOLDER>`  
-**Demo Video (3 min):** `<DEMO_VIDEO_URL_PLACEHOLDER>`
+**Live App:** https://dubo-rwa.vercel.app  
+**Demo Video (3 min):** https://youtu.be/eZ20MEfnm4U
 
 Same asset, wildly different exit cost. DUBO protects monthly USDC savings across tokenized **Nvidia**, **Tesla**, and **gold** on Solana by checking real exit payouts and pool depth before splitting your deposit — skipping unpriced wrappers, capping oversized slices into a safe USDC buffer, and anchoring every deposit's evidence hash in a Solana Devnet SPL Memo.
 
@@ -15,8 +15,8 @@ Same asset, wildly different exit cost. DUBO protects monthly USDC savings acros
 ## Quickstart (< 5 Minutes)
 
 ```bash
-git clone <REPO_URL>
-cd solana-rwa-composer
+git clone https://github.com/Charles-ace/dubo.git
+cd dubo
 npm install
 cp .env.example .env
 ```

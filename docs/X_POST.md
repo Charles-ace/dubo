@@ -8,12 +8,12 @@ Built **DUBO** for the @coingecko_api & @superteam Long Tail Hackathon (Consumer
 - Skips dead pools, flags reserve-vs-payout disagreements (`TSLA(BP)` vs `TSLAx`), and caps overflow into a USDC buffer
 - Settles walletless Devnet rehearsals in 1 atomic tx + browser-verifiable SHA-256 Memo
 
-Live: `<LIVE_VERCEL_URL_PLACEHOLDER>`
-Demo: `<DEMO_VIDEO_URL_PLACEHOLDER>`
+Live: https://dubo-rwa.vercel.app
+Demo: https://youtu.be/eZ20MEfnm4U
 
 ## Draft 2 (Short Builder Thread Opener)
 Biggest surprise building **DUBO** with @coingecko_api & @superteam:
 
 The biggest DEX pool isn't always the best exit. At `$20k`, `TSLAx` has `$584k` paired USDC vs `TSLA(BP)` `$236k` — yet `TSLA(BP)` pays more on Jupiter. At `$50k`, `PAXG` drops `16.1%` while `DGLD` clears cleanly.
 
-DUBO checks real exit cost before your monthly savings split runs: `<LIVE_VERCEL_URL_PLACEHOLDER>`
+DUBO checks real exit cost before your monthly savings split runs: https://dubo-rwa.vercel.app
